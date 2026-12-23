@@ -63,7 +63,7 @@ describe("buildFormDesign", () => {
       }),
     );
 
-    const fieldSets = (design.pages as any)[0].fieldSets;
+    const fieldSets = design.pages[0].fieldSets;
     expect(fieldSets).toHaveLength(2);
     expect(fieldSets[0].caption).toBe("One");
     expect(fieldSets[0].containers[0].fields).toHaveLength(2);
@@ -84,8 +84,8 @@ describe("buildFormDesign", () => {
       }),
     );
 
-    const fieldSets = (design.pages as any)[0].fieldSets;
-    expect(fieldSets.map((f: any) => f.caption)).toEqual(["One", "Two", "One"]);
+    const fieldSets = design.pages[0].fieldSets;
+    expect(fieldSets.map((f) => f.caption)).toEqual(["One", "Two", "One"]);
   });
 
   it("should use the supplied id rather than generating one", () => {
@@ -94,6 +94,23 @@ describe("buildFormDesign", () => {
     const design = buildFormDesign(spec({ id, name: "Fixed", fields: [{ label: "A", type: "text" }] }));
 
     expect(design.id).toBe(id);
+  });
+
+  it("should not let a derived alias take one a later field supplies", () => {
+    const design = buildFormDesign(
+      spec({
+        name: "Feedback",
+        fields: [
+          { label: "Comment", type: "textarea" },
+          { label: "Your comment", type: "textarea", alias: "comment" },
+        ],
+      }),
+    );
+
+    const aliases = design.pages[0].fieldSets.flatMap((set) =>
+      set.containers.flatMap((container) => container.fields.map((f) => f.alias)),
+    );
+    expect(aliases).toEqual(["comment2", "comment"]);
   });
 });
 
@@ -106,7 +123,7 @@ describe("buildField", () => {
 
   describe("alias derivation", () => {
     const aliasFor = (label: string, taken = new Set<string>()) =>
-      (buildField(field({ label, type: "text" }), taken) as any).alias;
+      buildField(field({ label, type: "text" }), taken).alias;
 
     it("should camelCase a multi-word label", () => {
       expect(aliasFor("Email address")).toBe("emailAddress");
@@ -132,9 +149,16 @@ describe("buildField", () => {
       expect(aliasFor("Name", taken)).toBe("name3");
     });
 
+    it("should reject an explicit alias another field already uses", () => {
+      const taken = new Set(["comment"]);
+      expect(() => buildField(field({ label: "Your comment", type: "textarea", alias: "comment" }), taken)).toThrow(
+        /alias 'comment'/,
+      );
+    });
+
     it("should prefer an explicitly supplied alias", () => {
       const built = buildField(field({ label: "Your name", type: "text", alias: "customAlias" }), new Set());
-      expect((built as any).alias).toBe("customAlias");
+      expect(built.alias).toBe("customAlias");
     });
 
     it("should keep non-Latin labels rather than emptying them", () => {
@@ -150,7 +174,7 @@ describe("buildField", () => {
         new Set(),
       );
 
-      expect((built as any).preValues).toEqual([
+      expect(built.preValues).toEqual([
         { value: "Yes", caption: "Yes" },
         { value: "n", caption: "No" },
       ]);
@@ -158,15 +182,15 @@ describe("buildField", () => {
 
     it("should produce no prevalues when options are omitted", () => {
       const built = buildField(field({ label: "Name", type: "text" }), new Set());
-      expect((built as any).preValues).toEqual([]);
+      expect(built.preValues).toEqual([]);
     });
   });
 
   describe("settings", () => {
     it("should apply the FieldType implied by an alias", () => {
       const built = buildField(field({ label: "Email", type: "email" }), new Set());
-      expect((built as any).settings.FieldType).toBe("email");
-      expect((built as any).settings.AutocompleteAttribute).toBe("email");
+      expect(built.settings.FieldType).toBe("email");
+      expect(built.settings.AutocompleteAttribute).toBe("email");
     });
 
     it("should let caller settings override derived ones", () => {
@@ -175,16 +199,16 @@ describe("buildField", () => {
         new Set(),
       );
 
-      expect((built as any).settings.Placeholder).toBe("explicit");
+      expect(built.settings.Placeholder).toBe("explicit");
     });
 
     it("should map the same underlying type for aliases that differ only by FieldType", () => {
       const email = buildField(field({ label: "E", type: "email" }), new Set());
       const phone = buildField(field({ label: "P", type: "phone" }), new Set());
 
-      expect((email as any).fieldTypeId).toBe(FORMS_FIELD_TYPE_IDS.shortAnswer);
-      expect((phone as any).fieldTypeId).toBe(FORMS_FIELD_TYPE_IDS.shortAnswer);
-      expect((phone as any).settings.FieldType).toBe("tel");
+      expect(email.fieldTypeId).toBe(FORMS_FIELD_TYPE_IDS.shortAnswer);
+      expect(phone.fieldTypeId).toBe(FORMS_FIELD_TYPE_IDS.shortAnswer);
+      expect(phone.settings.FieldType).toBe("tel");
     });
   });
 });

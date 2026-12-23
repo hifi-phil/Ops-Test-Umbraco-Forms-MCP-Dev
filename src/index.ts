@@ -15,6 +15,7 @@ import {
   configureApiClient,
   initializeUmbracoFetch,
   createToolAnnotations,
+  getRegisteredOutputSchema,
   discoverProxiedTools,
   parseProxiedToolName,
   createCollectionConfigLoader,
@@ -57,6 +58,7 @@ import pickerCollection from "./umbraco-api/tools/picker/index.js";
 import prevalueSourceCollection from "./umbraco-api/tools/prevalue-source/index.js";
 import prevalueSourceTypeCollection from "./umbraco-api/tools/prevalue-source-type/index.js";
 import recordCollection from "./umbraco-api/tools/record/index.js";
+import recycleBinCollection from "./umbraco-api/tools/recycle-bin/index.js";
 import themeCollection from "./umbraco-api/tools/theme/index.js";
 import updatesCollection from "./umbraco-api/tools/updates/index.js";
 import workflowTypeCollection from "./umbraco-api/tools/workflow-type/index.js";
@@ -65,7 +67,7 @@ import workflowTypeCollection from "./umbraco-api/tools/workflow-type/index.js";
 import { mcpClientManager } from "./umbraco-api/mcp-client.js";
 
 // Import MCP server chain configuration
-import { mcpServers } from "./config/mcp-servers.js";
+import { mcpServers, configureChainedServerAuth } from "./config/mcp-servers.js";
 
 // Import registries for tool filtering
 import {
@@ -77,28 +79,36 @@ import {
   UMBRACO_TARGET_MAJOR,
 } from "./config/index.js";
 
-// Initialize the SDK's fetch client for real Umbraco API calls.
-// This enables the Orval-generated client to authenticate via client_credentials.
-const baseUrl = process.env.UMBRACO_BASE_URL || "http://localhost:44391";
-const clientId = process.env.UMBRACO_CLIENT_ID || "";
-const clientSecret = process.env.UMBRACO_CLIENT_SECRET || "";
-if (clientId) {
-  initializeUmbracoFetch({ baseUrl, clientId, clientSecret });
-}
-
 // Configure the API client for use with toolkit helpers
 // This connects your generated Orval client to executeGetApiCall, executeVoidApiCall, etc.
 configureApiClient(() => getUmbracoFormsManagementAPI());
 
 // ============================================================================
-// Tool Filtering Setup
+// Server Configuration and Credentials
 // ============================================================================
 
 // Clear config cache to ensure fresh config for each server start
 clearConfigCache();
 
-// Load server configuration (includes filtering settings from env vars)
+// Load server configuration (credentials and filtering settings). This is what loads an
+// `--env <file>` and reads `--umbraco-*` CLI flags, so credentials must come from it rather
+// than from process.env before it (umbraco/Umbraco-Forms-MCP-Dev#166).
 const serverConfig = await loadServerConfig(true);
+
+// Initialize the SDK's fetch client for real Umbraco API calls.
+// This enables the Orval-generated client to authenticate via client_credentials.
+// Precedence (resolved by loadServerConfig): --umbraco-* CLI flag, then the environment,
+// which an explicit --env file overrides and ./.env only fills in.
+const { auth } = serverConfig.umbraco;
+const baseUrl = auth.baseUrl || "http://localhost:44391";
+const clientId = auth.clientId;
+const clientSecret = auth.clientSecret;
+if (clientId) {
+  initializeUmbracoFetch({ baseUrl, clientId, clientSecret });
+}
+
+// The chained CMS server authenticates with the same credentials.
+configureChainedServerAuth({ baseUrl, clientId, clientSecret });
 
 // Create collection config loader with our registries
 const configLoader = createCollectionConfigLoader({
@@ -136,6 +146,7 @@ const collections = [
   prevalueSourceCollection,
   prevalueSourceTypeCollection,
   recordCollection,
+  recycleBinCollection,
   themeCollection,
   updatesCollection,
   workflowTypeCollection,
@@ -146,7 +157,7 @@ const collections = [
 // Otherwise it returns and the server continues to start.
 await handleCliCommands(collections, {
   cliFlags: serverConfig.cliFlags,
-  serverName: "my-umbraco-mcp",
+  serverName: "umbraco-forms-mcp",
   serverVersion: packageJson.version,
   filterConfig,
   serverConfig: serverConfig.umbraco,
@@ -223,7 +234,7 @@ const versionCheckMessage = getVersionCheckMessage();
 // (null otherwise). Extend the string if you also want custom guidance, e.g.:
 // [versionCheckMessage, "Refer to items by name, not by ID."].filter(Boolean).join("\n\n")
 const server = new McpServer(
-  { name: "my-umbraco-mcp", version: packageJson.version },
+  { name: "umbraco-forms-mcp", version: packageJson.version },
   versionCheckMessage ? { instructions: versionCheckMessage } : undefined,
 );
 
@@ -257,7 +268,9 @@ for (const collection of collections) {
     server.registerTool(tool.name, {
       description: tool.description,
       inputSchema: tool.inputSchema,
-      outputSchema: tool.outputSchema,
+      // In dry-run, a mutation tool returns a preview rather than its real
+      // result, so its outputSchema must not be advertised (or enforced).
+      outputSchema: getRegisteredOutputSchema(tool),
       annotations,
     }, tool.handler as ToolCallback<typeof tool.inputSchema>);
 
