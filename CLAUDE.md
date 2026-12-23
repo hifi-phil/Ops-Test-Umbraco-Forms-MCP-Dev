@@ -5,20 +5,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 ## Overview
 
 `@umbraco-forms/mcp` - an MCP server for Umbraco Forms, built on `@umbraco-cms/mcp-server-sdk`
-and published to npm. User-facing docs are in `README.md`; repo setup is in `CONTRIBUTING.md`.
+and **not published** - this is a test copy (see Releases). User-facing docs are in `README.md`; repo setup is in `CONTRIBUTING.md`.
 
 ## Branches
 
-| Umbraco | Branches | Package version | npm dist-tags |
-|---------|----------|-----------------|---------------|
-| 19 | `main` (releases), `dev` (integration) | 19.x | `latest`, `beta` |
-| **18** | **`v18/main` (releases), `v18/dev` (integration)** | **18.x** | **`sts-18`, `sts-18-beta`** |
-| 17 | `v17/main` (releases), `v17/dev` (integration) | 17.x | `lts-17`, `lts-17-beta` |
+| Umbraco | Branches | Package version |
+|---------|----------|-----------------|
+| 19 | `main` (releases), `dev` (integration) | 19.x |
+| **18** | **`v18/main` (releases), `v18/dev` (integration)** | **18.x** |
+| 17 | `v17/main` (releases), `v17/dev` (integration) | 17.x |
 
 This is the Umbraco 18 line (`v18/main`, `v18/dev`); `main`/`dev` are the Umbraco 19 line.
-`v18/main` is the release branch: release-tag.yml tags it, never as "latest", and the Azure
-pipeline publishes it under the `sts-18*` npm dist-tags (Umbraco 18 is a short-term support
-release). `v18/dev` is the integration branch. Feature branches come off `v18/dev` and never merge
+`v18/main` is the release branch: release-tag.yml tags it, never as "latest"; nothing is
+published to npm (this is a test copy). `v18/dev` is the integration branch. Feature branches come off `v18/dev` and never merge
 into `main`/`dev`. The chained CMS MCP is `@umbraco-cms/mcp-dev@18`. The v17 line is
 generated from Umbraco 17's Swashbuckle spec (`/umbraco/swagger/forms-management/swagger.json`)
 and its `CLAUDE.md` lists what differs; Umbraco 17 work never merges into `main`/`dev`. The SDK
@@ -86,6 +85,23 @@ npm version <version> --no-git-tag-version
 Other occurrences of the previous version aren't the package version and stay as they are: the
 demo site's `Umbraco.Cms`/`Umbraco.Forms` versions, the `@umbraco-cms/mcp-dev` devDependency, and
 the Forms release tables in `api/relax-mid-line-fields.ts`.
+
+## Releases
+
+**This repo is a test copy** for trialling the agent orchestrator
+(hifi-phil/umbraco-mcp-ops). Nothing here publishes: the Azure pipeline is
+removed and `package.json` is `private`. Don't add publishing back.
+
+- **Trigger:** an issue titled `release <version>`, labelled `auto-releasing`.
+- **Branches:** `release/<version>` cut from `dev`, PR into `main`, merged
+  with a **merge commit** (`merge_method: merge`), never squashed. Then
+  `main` is merged back into `dev`, also with a merge commit.
+- **Tag + GitHub Release:** `.github/workflows/release-tag.yml`, on push to
+  `main`: tags `v<version>` from `package.json`, prerelease for
+  alpha/beta/rc. Agents never tag.
+- **Release note:** none for this copy. Don't post to Slack.
+- **This is the Umbraco 18 line, which isn't released in the trial.** Only
+  the Umbraco 19 line (`main`/`dev`) is; leave this line's branches alone.
 
 ## Commands
 
