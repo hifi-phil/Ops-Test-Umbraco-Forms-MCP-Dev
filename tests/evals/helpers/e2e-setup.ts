@@ -27,6 +27,7 @@ configureEvals({
     UMBRACO_CLIENT_ID: process.env.UMBRACO_CLIENT_ID || "",
     UMBRACO_CLIENT_SECRET: process.env.UMBRACO_CLIENT_SECRET || "",
     UMBRACO_BASE_URL: process.env.UMBRACO_BASE_URL || "",
+    UMBRACO_FORMS_API_KEY: process.env.UMBRACO_FORMS_API_KEY || "",
   },
 
   // Test defaults
