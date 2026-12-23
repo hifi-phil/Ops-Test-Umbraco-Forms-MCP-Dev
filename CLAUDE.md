@@ -108,8 +108,8 @@ removed and `package.json` is `private`. Don't add publishing back.
   `main`: tags `v<version>` from `package.json`, prerelease for
   alpha/beta/rc. Agents never tag.
 - **Release note:** none for this copy. Don't post to Slack.
-- **Only the Umbraco 19 line (`main`/`dev`)** is released in the trial;
-  leave `v18/*` and `v17/*` alone.
+- **The Umbraco 19 line (`main`/`dev`) and the Umbraco 18 line
+  (`v18/main`/`v18/dev`)** are released in the trial; leave `v17/*` alone.
 
 ## Review
 
