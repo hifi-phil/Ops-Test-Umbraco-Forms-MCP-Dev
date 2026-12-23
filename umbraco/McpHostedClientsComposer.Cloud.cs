@@ -88,6 +88,17 @@ public class RegisterMcpHostedClientsHandler
                 "https://umbraco-cms-dev-mcp.umbraco.workers.dev",
                 "https://umbraco-cms-dev-mcp-staging.umbraco.workers.dev",
             ]),
+        // This repo's Worker (`oauthClientId` in src/worker.ts). Origins follow the
+        // hosted-MCP host convention for a single-MCP product,
+        // `{product}.{major}[.{env}].mcp.umbraco.ai` (no `{mcp-type}` segment).
+        new(
+            ClientId: "umbraco-forms-mcp-hosted",
+            DisplayName: "Umbraco Forms MCP Worker",
+            WorkerOrigins:
+            [
+                "https://forms.17.mcp.umbraco.ai",
+                "https://forms.17.dev.mcp.umbraco.ai",
+            ]),
     ];
 
     private readonly IOpenIddictApplicationManager _applicationManager;

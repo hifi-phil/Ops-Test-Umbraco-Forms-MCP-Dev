@@ -23,6 +23,7 @@ import {
   type HttpResponse,
   type ToolDefinition,
 } from "@umbraco-cms/mcp-server-sdk";
+import type { ZodRawShape, ZodType } from "zod";
 
 /** The first Umbraco Forms version with each endpoint group, per major. */
 export const FORMS_FEATURE_MIN_VERSIONS = {
@@ -40,6 +41,17 @@ export const FORMS_FEATURE_MIN_VERSIONS = {
   prevalueSourceTextFile: { 17: "17.4.0", 18: "18.0.0" },
   /** GET /member/linkable-properties and /member/{memberKey}/form-summaries. */
   memberForms: { 17: "17.5.0", 18: "18.1.0" },
+  /**
+   * PUT /{form,folder}/{id}/restore, DELETE /{form,folder}/{id}/permanent,
+   * GET /{form,folder}/{id}/original-parent, GET /tree/recycle-bin/* and DELETE /recycle-bin/empty.
+   */
+  recycleBin: { 17: "17.6.0", 18: "18.2.0" },
+  /** GET /form/{id}/version, GET /form/version/{versionId}, POST .../rollback and PUT .../prevent-cleanup. */
+  formVersions: { 17: "17.6.0", 18: "18.2.0" },
+  /** GET /form/{id}/audit-log. */
+  formAuditLog: { 17: "17.6.0", 18: "18.2.0" },
+  /** POST /form/{formId}/record and DELETE /form/{formId}/record/{recordId}. */
+  recordWrite: { 17: "17.6.0", 18: "18.2.0" },
 } as const satisfies Record<string, Record<number, string>>;
 
 export type FormsFeature = keyof typeof FORMS_FEATURE_MIN_VERSIONS;
@@ -109,11 +121,14 @@ export function isMissingEndpointError(error: unknown): boolean {
  * Apply it inside the standard decorators, so their error handling formats the
  * result: `withStandardDecorators(withFormsFeature("analytics", tool))`.
  */
-export function withFormsFeature<T extends ToolDefinition<any, any>>(
+export function withFormsFeature<
+  Args extends undefined | ZodRawShape,
+  OutputArgs extends undefined | ZodRawShape | ZodType = undefined,
+>(
   feature: FormsFeature,
-  tool: T,
+  tool: ToolDefinition<Args, OutputArgs>,
   alternative?: string,
-): T {
+): ToolDefinition<Args, OutputArgs> {
   const handler = tool.handler;
   return {
     ...tool,
@@ -137,6 +152,6 @@ export function withFormsFeature<T extends ToolDefinition<any, any>>(
             (alternative ? ` ${alternative}` : ""),
         });
       }
-    }) as unknown as T["handler"],
+    }) as typeof tool.handler,
   };
 }
