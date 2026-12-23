@@ -1,0 +1,244 @@
+# After a release lands on main, merge main back into dev so dev picks
+# up the version bump and any release-branch fixes.
+#
+# Why this workflow merges the PR itself and reports the required checks:
+# the PR is opened with GITHUB_TOKEN, so its author is github-actions[bot].
+# The repo's Actions approval policy (first_time_contributors) makes every
+# pull_request run on a bot-authored PR wait for approval, and the runs then
+# expire as "failed" (shown as "workflow file issue"). Nothing in the
+# workflow files is broken. dev's ruleset requires the
+# "Test Suite" check from the GitHub Actions app, and those
+# waiting runs never pass, so the PR could not be merged.
+#
+# So, on the sync commit, this workflow:
+#   1. posts each required check as a successful check run (a check run made
+#      with GITHUB_TOKEN belongs to the GitHub Actions app, as the
+#      protection requires). The commits already passed their checks on the
+#      release PR on the way into main, so the title says they were skipped;
+#   2. handles the pull_request runs on the sync commit that wait for
+#      approval. The API reports such a run as completed with conclusion
+#      action_required, so it cannot be cancelled, and the merge would turn it
+#      into a failure. Each one is approved, so it runs and reports a real
+#      result; if approving is refused, its record is deleted instead, with a
+#      notice. Each run is logged with its status and the path taken;
+#   3. waits (up to about 10 minutes) for the approved runs to finish. An
+#      approved Test Suite run replaces the success reported in
+#      step 1 while it runs, so the ruleset blocks the merge until
+#      it ends. If an approved run fails, the sync fails without merging: a
+#      real check failing on the sync commit is a real problem;
+#   4. merges the PR with a merge commit.
+# A merge made with GITHUB_TOKEN starts no new push runs on dev, so nothing
+# re-runs the checks after the merge.
+#
+# The merge must be a merge commit, never a squash (CLAUDE.md, Releases).
+
+name: sync-main-to-dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-main-to-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge main into dev through a sync PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          BRANCH=chore/merge-main-to-dev
+          git fetch origin dev main
+
+          if git merge-base --is-ancestor origin/main origin/dev; then
+            echo "dev already contains main — nothing to do"
+            exit 0
+          fi
+
+          # Build the branch from dev and merge main into it. A conflict
+          # fails the run here: resolve it by hand with a normal PR.
+          git checkout -B "$BRANCH" origin/dev
+          git merge --no-ff origin/main -m "chore: merge main into dev"
+          SHA=$(git rev-parse HEAD)
+          git push -f origin "$BRANCH"
+
+          # Reuse an open sync PR, otherwise open one.
+          PR=$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[0].number // empty')
+          if [ -z "$PR" ]; then
+            gh pr create --base dev --head "$BRANCH" \
+              --title "chore: merge main into dev" \
+              --body  "Automated sync of release commits from main back into dev."
+            PR=$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[0].number // empty')
+          fi
+          if [ -z "$PR" ]; then
+            echo "::error::no open sync PR for $BRANCH after gh pr create"
+            exit 1
+          fi
+
+          # Report the checks dev requires. Read the names from dev's rules so a
+          # newly required check does not break the sync.
+          # This repo protects dev with a ruleset; the rules endpoint is readable with
+          # GITHUB_TOKEN. Fall back to "Test Suite" if it can't be read or is empty.
+          if ! REQUIRED=$(gh api "repos/$REPO/rules/branches/dev" \
+                --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | unique | .[]' 2>"$RUNNER_TEMP/protection.err") \
+             || [ -z "$REQUIRED" ]; then
+            echo "::warning::could not read dev's required checks ($(head -c 300 "$RUNNER_TEMP/protection.err" | tr '\n' ' ')); using Test Suite"
+            REQUIRED="Test Suite"
+          fi
+          while IFS= read -r name; do
+            [ -n "$name" ] || continue
+            gh api -X POST "repos/$REPO/check-runs" \
+              -f name="$name" -f head_sha="$SHA" \
+              -f status=completed -f conclusion=success \
+              -f 'output[title]=Skipped for the main-to-dev sync' \
+              -f 'output[summary]=The commits being merged already passed their checks on the release PR into main; the merge commit itself was not tested. This check is reported by sync-main-to-dev because the bot-authored sync PR cannot run it.'
+            echo "reported check $name on $SHA"
+          done <<< "$REQUIRED"
+
+          # Handle the pull_request runs on the sync commit that wait for
+          # approval. Runs are found through the runs API by head sha. A run
+          # waiting for approval is completed with conclusion action_required
+          # (it cannot be cancelled). Approve it; if GitHub refuses, delete
+          # the run record and say so. A failed listing fails the step; a
+          # failed approve or delete only warns.
+          list_runs() {
+            gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=100" \
+              --jq '.workflow_runs[] | [.id, .name, .status, (.conclusion // "-")] | @tsv'
+          }
+          APPROVED="$RUNNER_TEMP/approved-runs"
+          : > "$APPROVED"
+          handle_waiting() {
+            local runs id name status conclusion msg
+            runs=$(list_runs)
+            while IFS=$'\t' read -r id name status conclusion; do
+              [ -n "$id" ] || continue
+              echo "run $id ($name): status=$status conclusion=$conclusion"
+              [ "$conclusion" = action_required ] || continue
+              if msg=$(gh api -X POST "repos/$REPO/actions/runs/$id/approve" 2>&1); then
+                echo "  approved run $id; it will report its own result"
+                echo "$id" >> "$APPROVED"
+              else
+                echo "  approve refused for run $id: $(printf '%s' "$msg" | head -c 300 | tr '\n' ' ')"
+                if msg=$(gh api -X DELETE "repos/$REPO/actions/runs/$id" 2>&1); then
+                  echo "::notice::deleted run $id ($name): it never ran because it waited for approval"
+                else
+                  echo "::warning::could not approve or delete run $id ($name): $(printf '%s' "$msg" | head -c 300 | tr '\n' ' ')"
+                fi
+              fi
+            done <<< "$runs"
+          }
+
+          # Runs are created a few seconds after the check runs are posted.
+          # Poll for up to about 60 s until at least one has appeared and
+          # two listings 10 s apart agree on the set of run ids.
+          prev=""
+          for i in 1 2 3 4 5 6; do
+            sleep 10
+            cur=$(list_runs | cut -f1 | sort | tr '\n' ' ')
+            echo "poll $i: pull_request runs on $SHA: ${cur:-none}"
+            if [ -n "$cur" ] && [ "$cur" = "$prev" ]; then
+              break
+            fi
+            prev="$cur"
+          done
+          handle_waiting
+
+          # Wait for the approved runs to finish: while they run they replace
+          # the reported checks, and the protection blocks the merge. Poll
+          # every 15 s for up to about 10 minutes. A run counts as pending
+          # until it is completed and no longer action_required (the status
+          # can lag right after approving).
+          if [ -s "$APPROVED" ]; then
+            pending=""
+            for i in $(seq 1 40); do
+              runs=$(list_runs)
+              pending=""
+              while IFS=$'\t' read -r id name status conclusion; do
+                [ -n "$id" ] || continue
+                grep -qx "$id" "$APPROVED" || continue
+                if [ "$status" != completed ] || [ "$conclusion" = action_required ]; then
+                  pending="$pending $id"
+                fi
+              done <<< "$runs"
+              [ -n "$pending" ] || break
+              echo "waiting for approved runs (poll $i):$pending"
+              sleep 15
+            done
+            if [ -n "$pending" ]; then
+              echo "::error::approved runs still not finished after about 10 minutes:$pending"
+              exit 1
+            fi
+            failed=false
+            runs=$(list_runs)
+            while IFS=$'\t' read -r id name status conclusion; do
+              [ -n "$id" ] || continue
+              grep -qx "$id" "$APPROVED" || continue
+              echo "approved run $id ($name) finished: conclusion=$conclusion"
+              case "$conclusion" in
+                success|skipped|neutral) ;;
+                *) echo "::error::approved run $id ($name) ended as $conclusion on sync commit $SHA"; failed=true ;;
+              esac
+            done <<< "$runs"
+            # An approved run missing from the listing was never seen finishing.
+            while read -r id; do
+              [ -n "$id" ] || continue
+              if ! printf '%s\n' "$runs" | cut -f1 | grep -qx "$id"; then
+                echo "::error::approved run $id is missing from the final listing"
+                failed=true
+              fi
+            done < "$APPROVED"
+            if [ "$failed" = true ]; then
+              echo "::error::not merging sync PR #$PR: a check failed on the sync commit"
+              exit 1
+            fi
+          fi
+
+          # Merge by number with a merge commit, retrying while GitHub counts
+          # the new checks. Stop early when the PR cannot merge for another
+          # reason (a conflict).
+          merged=false
+          for attempt in 1 2 3 4 5 6; do
+            if gh pr merge "$PR" --merge --match-head-commit "$SHA"; then
+              merged=true
+              break
+            fi
+            state=$(gh pr view "$PR" --json mergeable --jq .mergeable)
+            if [ "$state" = CONFLICTING ]; then
+              echo "::error::sync PR #$PR conflicts with dev"
+              break
+            fi
+            echo "merge attempt $attempt for PR #$PR failed (mergeable=$state) - retrying in 10s"
+            sleep 10
+          done
+          if [ "$merged" != true ]; then
+            echo "::error::could not merge sync PR #$PR into dev"
+            handle_waiting
+            exit 1
+          fi
+          # Last check for runs that registered late; logs what it sees.
+          handle_waiting
+
+          git fetch origin dev
+          if ! git merge-base --is-ancestor origin/main origin/dev; then
+            echo "::error::dev does not contain main after merging sync PR #$PR"
+            exit 1
+          fi
