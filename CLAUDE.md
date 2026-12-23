@@ -102,13 +102,20 @@ removed and `package.json` is `private`. Don't add publishing back.
 - **Trigger:** an issue titled `release <version>`, labelled `auto-releasing`.
 - **Branches:** `release/<version>` cut from `dev`, PR into `main`, merged
   with a **merge commit** (`merge_method: merge`), never squashed. Then
-  `main` is merged back into `dev`, also with a merge commit.
+  `main` is merged back into `dev`, also with a merge commit, by
+  `.github/workflows/sync-main-to-dev.yml` (it opens and merges the sync PR).
 - **Tag + GitHub Release:** `.github/workflows/release-tag.yml`, on push to
   `main`: tags `v<version>` from `package.json`, prerelease for
   alpha/beta/rc. Agents never tag.
 - **Release note:** none for this copy. Don't post to Slack.
 - **Only the Umbraco 19 line (`main`/`dev`)** is released in the trial;
   leave `v18/*` and `v17/*` alone.
+
+## Review
+
+review mode: forks
+
+mcp-review forks its reviewers from one shared context. Delete the line above to go back to spawned review agents.
 
 ## Commands
 
