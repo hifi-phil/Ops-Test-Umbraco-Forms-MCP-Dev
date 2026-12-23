@@ -1,6 +1,7 @@
 import { jest } from "@jest/globals";
 import { createMockRequestHandlerExtra } from "@umbraco-cms/mcp-server-sdk/testing";
 import { mcpClientManager } from "../../../mcp-client.js";
+import { clearConfigCache } from "../../../../config/server-config.js";
 import getChainedInfoTool from "../get-chained-info.js";
 
 // Unit tests: the chained client is stubbed, so no Umbraco or chained server is needed.
@@ -23,11 +24,19 @@ describe("get-chained-info", () => {
   let callTool: jest.SpiedFunction<typeof mcpClientManager.callTool>;
 
   beforeEach(() => {
+    // loadServerConfig needs a complete auth config; these are dummies, never used to connect.
+    process.env.UMBRACO_CLIENT_ID ??= "test-client";
+    process.env.UMBRACO_CLIENT_SECRET ??= "test-secret";
+    process.env.UMBRACO_BASE_URL ??= "http://localhost:9999";
+    delete process.env.DISABLE_MCP_CHAINING;
+    clearConfigCache();
     hasServer = jest.spyOn(mcpClientManager, "hasServer").mockReturnValue(true);
     callTool = jest.spyOn(mcpClientManager, "callTool");
   });
 
   afterEach(() => {
+    delete process.env.DISABLE_MCP_CHAINING;
+    clearConfigCache();
     jest.restoreAllMocks();
   });
 
@@ -124,5 +133,33 @@ describe("get-chained-info", () => {
     expect(result.isError).toBe(true);
     expect(errorText(result)).toContain("chaining is not configured");
     expect(callTool).not.toHaveBeenCalled();
+  });
+
+  it("says chaining isn't configured when chaining is disabled, even though cms is registered", async () => {
+    process.env.DISABLE_MCP_CHAINING = "true";
+    clearConfigCache();
+
+    const result = await run();
+
+    expect(result.isError).toBe(true);
+    expect(errorText(result)).toContain("chaining is not configured");
+    expect(callTool).not.toHaveBeenCalled();
+  });
+
+  it("returns an error for JSON null text", async () => {
+    callTool.mockResolvedValue({ content: [{ type: "text", text: "null" }] });
+
+    const result = await run();
+
+    expect(result.isError).toBe(true);
+  });
+
+  it("falls back when a chained error has no text", async () => {
+    callTool.mockResolvedValue({ isError: true, content: [] });
+
+    const result = await run();
+
+    expect(result.isError).toBe(true);
+    expect(errorText(result)).toContain("no error text returned");
   });
 });

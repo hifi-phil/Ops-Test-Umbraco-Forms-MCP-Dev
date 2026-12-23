@@ -70,6 +70,7 @@ import {
 // Import the MCP client manager singleton
 // This is configured in mcp-client.ts and registers servers from mcp-servers.ts
 import { mcpClientManager } from "../../mcp-client.js";
+import { loadServerConfig } from "../../../config/server-config.js";
 
 const CHAINED_SERVER = "cms";
 const CHAINED_TOOL = "get-server-info";
@@ -110,11 +111,17 @@ const getChainedInfoTool: ToolDefinition<
     // =========================================================================
     // STEP 1: Make sure the chained server is available
     // =========================================================================
-    // hasServer() is false when "cms" isn't registered, which includes running
-    // with DISABLE_MCP_CHAINING. Say so, rather than letting callTool throw.
-    if (!mcpClientManager.hasServer(CHAINED_SERVER)) {
+    // mcp-client.ts registers every server in mcp-servers.ts, and
+    // DISABLE_MCP_CHAINING only stops index.ts connecting to them, so
+    // hasServer() stays true with chaining off. Check the flag as well, and
+    // say so rather than letting callTool throw.
+    const { custom } = await loadServerConfig(true);
+    if (
+      custom.disableMcpChaining ||
+      !mcpClientManager.hasServer(CHAINED_SERVER)
+    ) {
       return createToolResultError({
-        error: `MCP chaining is not configured: server "${CHAINED_SERVER}" is not registered (chaining may be disabled with DISABLE_MCP_CHAINING).`,
+        error: `MCP chaining is not configured: chaining is disabled (DISABLE_MCP_CHAINING) or server "${CHAINED_SERVER}" is not registered.`,
       });
     }
 
@@ -158,22 +165,28 @@ const getChainedInfoTool: ToolDefinition<
     // Tools that define outputSchema return data in structuredContent.
     // This is the preferred way to access typed data from tool results.
     //
-    // For tools without outputSchema, fall back to parsing text content:
-    // const textContent = result.content?.find(c => c.type === "text");
-    // const data = textContent ? JSON.parse(textContent.text) : null;
+    // Tools without an outputSchema return JSON as text, so fall back to
+    // parsing the first text block (a failure to parse is an error below).
     let chainedResponse: unknown = result.structuredContent;
-    if (chainedResponse === undefined) {
+    if (chainedResponse == null) {
       const text = textOf(result);
-      try {
-        chainedResponse = text === undefined ? undefined : JSON.parse(text);
-      } catch {
-        // Not JSON: handled below, same as no data at all.
+      if (text === undefined) {
+        return createToolResultError({
+          error: `${CHAINED_TOOL} on chained server "${CHAINED_SERVER}" returned no structured content and no text.`,
+        });
       }
-    }
-    if (chainedResponse === undefined) {
-      return createToolResultError({
-        error: `${CHAINED_TOOL} on chained server "${CHAINED_SERVER}" returned neither structured content nor JSON text.`,
-      });
+      try {
+        chainedResponse = JSON.parse(text);
+      } catch {
+        return createToolResultError({
+          error: `${CHAINED_TOOL} on chained server "${CHAINED_SERVER}" returned text that is not JSON.`,
+        });
+      }
+      if (chainedResponse == null) {
+        return createToolResultError({
+          error: `${CHAINED_TOOL} on chained server "${CHAINED_SERVER}" returned JSON null.`,
+        });
+      }
     }
 
     // =========================================================================
