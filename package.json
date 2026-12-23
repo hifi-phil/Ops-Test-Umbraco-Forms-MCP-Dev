@@ -1,6 +1,6 @@
 {
   "name": "@umbraco-forms/mcp",
-  "version": "18.4.0",
+  "version": "18.4.1-beta.1",
   "private": true,
   "type": "module",
   "description": "MCP server for Umbraco Forms",
