@@ -38,8 +38,11 @@ exports[`get-form-definition should return form definition from Delivery API 1`]
                     "requiredErrorMessage": "Consent is required to store and process the data in this form.",
                     "settings": {
                       "acceptCopy": "Yes, I give permission to store and process my data",
+                      "consentDetails": "",
+                      "consentDetailsBlocks": "",
                       "showLabel": "",
                     },
+                    "settingsRichText": {},
                     "type": {
                       "id": "00000000-0000-0000-0000-000000000000",
                       "name": "Data Consent",
@@ -67,6 +70,7 @@ exports[`get-form-definition should return form definition from Delivery API 1`]
                       "placeholder": "",
                       "showLabel": "True",
                     },
+                    "settingsRichText": {},
                     "type": {
                       "id": "00000000-0000-0000-0000-000000000000",
                       "name": "Short answer",
