@@ -6,7 +6,7 @@
  *
  * @example
  * ```typescript
- * import { collections, allModes, allModeNames, allSliceNames } from "my-umbraco-mcp/collections";
+ * import { collections, allModes, allModeNames, allSliceNames } from "@umbraco-forms/mcp/collections";
  *
  * manager.registerServer({
  *   transport: "in-process",
@@ -39,6 +39,7 @@ import pickerCollection from "./umbraco-api/tools/picker/index.js";
 import prevalueSourceCollection from "./umbraco-api/tools/prevalue-source/index.js";
 import prevalueSourceTypeCollection from "./umbraco-api/tools/prevalue-source-type/index.js";
 import recordCollection from "./umbraco-api/tools/record/index.js";
+import recycleBinCollection from "./umbraco-api/tools/recycle-bin/index.js";
 import themeCollection from "./umbraco-api/tools/theme/index.js";
 import updatesCollection from "./umbraco-api/tools/updates/index.js";
 import workflowTypeCollection from "./umbraco-api/tools/workflow-type/index.js";
@@ -64,6 +65,7 @@ export const collections = [
   prevalueSourceCollection,
   prevalueSourceTypeCollection,
   recordCollection,
+  recycleBinCollection,
   themeCollection,
   updatesCollection,
   workflowTypeCollection,
@@ -71,3 +73,6 @@ export const collections = [
 
 export { allModes, allModeNames } from "./config/mode-registry.js";
 export { allSliceNames } from "./config/slice-registry.js";
+
+/** Orval client factory for this product, used by hosts that run several Umbraco MCPs in one process. */
+export { getUmbracoFormsManagementAPI as createApiClient } from "./umbraco-api/api/generated/umbracoFormsManagementApi.js";
