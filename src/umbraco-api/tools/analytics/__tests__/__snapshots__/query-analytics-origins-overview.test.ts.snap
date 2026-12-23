@@ -1,14 +1,25 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`query-analytics-origins-overview should return a per-form origins summary using default metrics and dimensions 1`] = `
+exports[`query-analytics-origins-overview should return a form's per-page origins summary using default metrics and dimensions 1`] = `
 {
   "content": [],
-  "isError": true,
   "structuredContent": {
-    "detail": "A form identifier is required for the origins overview.",
-    "status": 400,
-    "title": "Invalid query",
-    "type": "Error",
+    "columns": [
+      "pageId",
+      "pageName",
+      "pageUrl",
+      "entries",
+    ],
+    "compare": null,
+    "currentPage": 1,
+    "fromRow": 1,
+    "rows": [],
+    "rowsPerPage": 50,
+    "toRow": 0,
+    "totalPages": 0,
+    "totalRows": 0,
+    "totals": null,
+    "uniqueMembers": 0,
   },
 }
 `;

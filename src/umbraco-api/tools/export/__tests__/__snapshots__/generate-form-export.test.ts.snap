@@ -2,11 +2,12 @@
 
 exports[`generate-form-export documents the current server response when generating an export for a form with no submitted records (see blocker comment above) 1`] = `
 {
-  "content": [],
+  "content": [
+    {
+      "text": "{"type":"Error","title":"Invalid export type","status":400,"detail":"No export type could be found with the identifier provided."}",
+      "type": "text",
+    },
+  ],
   "isError": true,
-  "structuredContent": {
-    "detail": "",
-    "status": 500,
-  },
 }
 `;

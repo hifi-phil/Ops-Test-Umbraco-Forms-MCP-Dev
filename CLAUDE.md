@@ -4,24 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 
 ## Overview
 
-`@umbraco-forms/mcp-dev` - an MCP server for Umbraco Forms, built on `@umbraco-cms/mcp-server-sdk`
+`@umbraco-forms/mcp` - an MCP server for Umbraco Forms, built on `@umbraco-cms/mcp-server-sdk`
 and **not published** - this is a test copy (see Releases). User-facing docs are in `README.md`; repo setup is in `CONTRIBUTING.md`.
 
 ## Branches
 
 | Umbraco | Branches | Package version |
 |---------|----------|-----------------|
-| **18** | **`main` (releases), `dev` (integration)** | **18.x** |
+| **19** | **`main` (releases), `dev` (integration)** | **19.x** |
+| 18 | `v18/main` (releases), `v18/dev` (integration) | 18.x |
 | 17 | `v17/main` (releases), `v17/dev` (integration) | 17.x |
 
-This is the Umbraco 18 line. The chained CMS MCP is `@umbraco-cms/mcp-dev@18`. The v17 line is
-generated from Umbraco 17's Swashbuckle spec (`/umbraco/swagger/forms-management/swagger.json`)
-and its `CLAUDE.md` lists what differs; Umbraco 17 work never merges into `main`/`dev`. The SDK
-packages aren't versioned per Umbraco major, so both lines stay on the same `1.0.0-beta.x`.
+This is the Umbraco 19 line: Umbraco 19 + Umbraco Forms 19.x, generated from Forms 19's
+`/umbraco/openapi/forms-management.json` (the same path as on 18). The chained
+CMS MCP is `@umbraco-cms/mcp-dev@19`. The demo site is Umbraco 19.0.0, Forms
+19.0.1 and Clean 19.0.0-rc04 (no stable Clean 19 yet) on `net11.0` (.NET 11 SDK; CI uses
+`11.0.x`), on its own database (e.g. `FormsMcpDbV19`, set locally). The Umbraco 18 line is on
+`v18/*`. The v17 line is generated from Umbraco 17's Swashbuckle spec
+(`/umbraco/swagger/forms-management/swagger.json`) and its `CLAUDE.md` lists what differs. Umbraco
+18 and 17 work never merges into `main`/`dev`. The SDK
+packages aren't versioned per Umbraco major, so both lines stay on the same SDK version (`1.3.x`),
+which must also be the one the chained `@umbraco-cms/mcp-dev` depends on (see Hosted Worker).
 
 ### Supporting every Forms release on the major
 
-The client is generated from the newest Forms 18.x, but the tools support every release on the
+The client is generated from the newest Forms 19.x, but the tools support every release on the
 major. Forms added endpoints and response properties partway through each major, at a different
 minor on each, so every gate looks up the connected major's own minimum. Both mechanisms are
 identical on the v17 line:
@@ -31,25 +38,60 @@ identical on the v17 line:
 reads the installed version from the package manifest and, if it predates the endpoint, replaces
 the bare 404 with a message naming the version needed. Successful calls cost nothing extra.
 
-| Feature | Endpoints | 18.x | 17.x |
-|---------|-----------|------|------|
-| `memberForms` | `GET /member/linkable-properties`, `/member/{memberKey}/form-summaries` | 18.1.0 | 17.5.0 |
-| `prevalueSourceTextFile` | `GET /prevalue-source/{id}/text-file/{fileName}` | 18.0.0 | 17.4.0 |
-| `formCollection` | `GET /form/collection` | 18.0.0 | 17.3.0 |
-| `analytics` | `POST /analytics/*` | 18.0.0 | 17.3.0 |
-| `formSearch` | `GET /form/search` (`create-form-from-data-source` falls back to `GET /form`) | 18.0.0 | 17.2.0 |
-| `formReferences` | `GET /form/are-referenced`, `/form/{id}/referenced-by`, `/referenced-descendants` | 18.0.0 | 17.2.0 |
-| `treeAncestors` | `GET /tree/{form,data-source,prevalue-source}/ancestors` | 18.0.0 | 17.1.0 |
+| Feature | Endpoints | 19.x | 18.x | 17.x |
+|---------|-----------|------|------|------|
+| `recycleBin` | `PUT /{form,folder}/{id}/restore`, `DELETE .../permanent`, `GET .../original-parent`, `GET /tree/recycle-bin/*`, `DELETE /recycle-bin/empty` | 19.0.0 | 18.2.0 | 17.6.0 |
+| `formVersions` | `GET /form/{id}/version`, `GET /form/version/{versionId}`, `POST .../rollback`, `PUT .../prevent-cleanup` | 19.0.0 | 18.2.0 | 17.6.0 |
+| `formAuditLog` | `GET /form/{id}/audit-log` | 19.0.0 | 18.2.0 | 17.6.0 |
+| `recordWrite` | `POST /form/{formId}/record`, `DELETE /form/{formId}/record/{recordId}` | 19.0.0 | 18.2.0 | 17.6.0 |
+| `memberForms` | `GET /member/linkable-properties`, `/member/{memberKey}/form-summaries` | 19.0.0 | 18.1.0 | 17.5.0 |
+| `prevalueSourceTextFile` | `GET /prevalue-source/{id}/text-file/{fileName}` | 19.0.0 | 18.0.0 | 17.4.0 |
+| `formCollection` | `GET /form/collection` | 19.0.0 | 18.0.0 | 17.3.0 |
+| `analytics` | `POST /analytics/*` | 19.0.0 | 18.0.0 | 17.3.0 |
+| `formSearch` | `GET /form/search` (`create-form-from-data-source` falls back to `GET /form`) | 19.0.0 | 18.0.0 | 17.2.0 |
+| `formReferences` | `GET /form/are-referenced`, `/form/{id}/referenced-by`, `/referenced-descendants` | 19.0.0 | 18.0.0 | 17.2.0 |
+| `treeAncestors` | `GET /tree/{form,data-source,prevalue-source}/ancestors` | 19.0.0 | 18.0.0 | 17.1.0 |
 
 **Response properties** - `MID_LINE_PROPERTIES` in `api/relax-mid-line-fields.ts`, an orval input
 transformer that drops them from `required`, so output schemas accept responses from releases that
-don't send them yet (on 18.x: `Field.memberPrefillMode` and `WorkflowTypeWithSettings.isConfigured`
-before 18.1). The file lists the first release for each.
+don't send them yet. Forms 19.0 sends every one of them, so on this line the list is empty until a
+later 19.x adds a property (on 18.x: `Field.memberPrefillMode` and `WorkflowTypeWithSettings.isConfigured`
+before 18.1, `trashed` and the record search's `additionalData`/`isDateField` before 18.2, and
+the config's `defaultDaysToRetain*RecordsFor` and the folder item's `isTrashed` before 18.3). The
+file lists the first release for each.
+
+Every gated endpoint is in Forms 19.0, so each feature's 19.x minimum is 19.0.0 (prerelease
+suffixes are ignored, so 19.0.0-rc1 counts as 19.0.0).
 
 Never gate on a single version ("18.1 or later") - that refuses the feature on 17.x releases that
 have it. When a regenerated spec gains an endpoint or a required response property, find the first
 release that has it (the Management API controllers and models of each `release-17.*` /
-`release-18.*` tag in the Umbraco Forms repo) and add it to the matching table.
+`release-18.*` / `release-19.*` tag in the Umbraco Forms repo) and add it to the matching table.
+
+## Gitflow
+
+- `dev` - integration branch of the Umbraco 19 line; all feature branches merge here
+- `main` - release branch of the Umbraco 19 line, only merged from `dev`
+- Feature branches: `feature/<name>`, `fix/<name>`, `chore/<name>`, `docs/<name>`
+- `v18/dev` / `v18/main` - a parallel branch pair with the same relationship as `dev`/`main`,
+  tracking the Umbraco 18 (STS) line. Feature branches: `v18/feature/<name>` (and `v18/fix/`,
+  `v18/chore/`, …). Releases on this line are cut from `v18/dev` into `v18/main`, never from `dev`.
+- `v17/dev` / `v17/main` - the same again for the Umbraco 17 (LTS) line, with `v17/` feature
+  branches. Releases are cut from `v17/dev` into `v17/main`, never from `dev`.
+
+## Release process
+
+Version files for this package: **`package.json`** (the `version` field) and
+**`package-lock.json`** (its root `version` field, plus `packages[""].version` - both must match
+`package.json`'s version). Bump them together, without touching dependencies:
+
+```bash
+npm version <version> --no-git-tag-version
+```
+
+Other occurrences of the previous version aren't the package version and stay as they are: the
+demo site's `Umbraco.Cms`/`Umbraco.Forms` versions, the `@umbraco-cms/mcp-dev` devDependency, and
+the Forms release tables in `api/relax-mid-line-fields.ts`.
 
 ## Releases
 
@@ -65,14 +107,16 @@ removed and `package.json` is `private`. Don't add publishing back.
   `main`: tags `v<version>` from `package.json`, prerelease for
   alpha/beta/rc. Agents never tag.
 - **Release note:** none for this copy. Don't post to Slack.
-- **Only the Umbraco 18 line (`main`/`dev`)** is released in the trial;
-  leave `v17/main` and `v17/dev` alone.
+- **Only the Umbraco 19 line (`main`/`dev`)** is released in the trial;
+  leave `v18/*` and `v17/*` alone.
 
 ## Commands
 
 ```bash
 npm run build          # Build with tsup
 npm run compile        # Type-check only
+npm run lint           # ESLint (flat config in eslint.config.js); CI fails on any lint error
+npm run lint:fix       # Apply ESLint auto-fixes
 npm run generate       # Generate API client from OpenAPI spec (Orval)
 npm run inspect        # Run MCP inspector
 npm run test           # Unit tests only
@@ -82,7 +126,11 @@ npm run test:all       # Both unit and eval tests
 
 **Single test:** `npm test -- src/path/__tests__/file.test.ts` (the path is a regex matched against the full file path; `npm run test:one -- <path>` also works and adds `--forceExit`).
 
-**Always use npm scripts** (`npm run compile`, `npm test`, `npm run build`) — never run `node`, `npx tsc`, or `jest` directly.
+**Always use npm scripts** (`npm run compile`, `npm run lint`, `npm test`, `npm run build`) — never run `node`, `npx tsc`, or `jest` directly.
+
+**After changing any code, run `npm run compile` and `npm run lint` and fix all errors before committing or reporting the task done.** Both run in CI (Build & Lint job) and block the PR.
+
+CI (`.github/workflows/test.yml`) runs the Jest suite in **Integration i/n** legs, each on its own runner with its own SQL Server and Umbraco, using `--shard`. `scripts/ci/jest-shard-sequencer.mjs` splits the files by the durations in `scripts/ci/jest-shard-timings.json` (refresh with `node scripts/ci/update-jest-shard-timings.mjs <run-id>`). The required `Test Suite` check is a gate job that fails unless every other job passed. Locally `npm test` is unchanged.
 
 ## Source Structure
 
@@ -248,7 +296,7 @@ Integration tests require an API user in Umbraco with Client ID `umbraco-back-of
 node scripts/create-api-user.mjs http://localhost:9219 admin@admin.com 1234567890
 ```
 
-The script's Swagger OAuth `redirect_uri` must match the `umbraco-swagger` OpenIddict client's registered redirect URI for the installed CMS version: `/umbraco/openapi/oauth2-redirect.html` on Umbraco 18 (this line), `/umbraco/swagger/oauth2-redirect.html` on Umbraco 17.
+The script's Swagger OAuth `redirect_uri` must match the `umbraco-swagger` OpenIddict client's registered redirect URI for the installed CMS version: `/umbraco/openapi/oauth2-redirect.html` on Umbraco 18 and 19 (this line), `/umbraco/swagger/oauth2-redirect.html` on Umbraco 17.
 
 **Manual alternative:** create the user via the Umbraco backoffice UI:
 
@@ -268,7 +316,7 @@ The script's Swagger OAuth `redirect_uri` must match the `umbraco-swagger` OpenI
 `npm run build` runs `umbraco-mcp-generate-types` as a `postbuild` step. This walks the compiled `dist/collections.js`, runs every tool's input/output Zod schema through codegen, and writes a typed registry to `dist/tool-types.d.ts`. The `./tool-types` subpath in `package.json#exports` makes this importable by anyone who depends on this package and wants to chain to it with type safety:
 
 ```ts
-import type { McpDevTools } from "@umbraco-forms/mcp-dev/tool-types";
+import type { McpDevTools } from "@umbraco-forms/mcp/tool-types";
 ```
 
 If your MCP is private/internal and no other MCP will chain to it, you can remove the `postbuild` script and the `./tool-types` export — neither is required for the server to run.
@@ -299,7 +347,7 @@ orval awaits transformers, so it can also make an HTTP call).
 
 **The value does not come from the spec.** Every Umbraco Management API spec hard-codes
 `info.version` to the literal string `"Latest"` — `ConfigureUmbracoManagementApiSwaggerGenOptions`
-in Umbraco CMS, on 15.x through 18.x — as does the shared `ConfigureUmbracoSwaggerGenOptions`
+in Umbraco CMS, on 15.x through 19.x — as does the shared `ConfigureUmbracoSwaggerGenOptions`
 that add-ons (Forms, Commerce, Deploy, …) inherit. There is no version anywhere else in the
 document, and none in the response headers.
 
@@ -334,13 +382,53 @@ Rules:
 
 ## Hosted Worker (`src/worker.ts`)
 
-The template includes a Cloudflare Worker entry point for hosted deployment. Key configuration:
+The Cloudflare Worker entry point for hosted deployment. Key configuration:
 
 - `McpAgent.serve("/mcp", { binding: "MCP_AGENT" })` — use `.serve()` for Streamable HTTP (NOT `.mount()` which is SSE)
 - `new_sqlite_classes` in `wrangler.toml` migrations (agents library requires SQLite-backed DOs)
 - `.dev.vars` — local secrets including `UMBRACO_SERVER_URL` for self-signed cert workaround
 - Umbraco needs the Worker registered as an authorization_code OpenIdDict client via a C# Composer (backoffice UI only supports client_credentials)
-- Registered OAuth client ID: `umbraco-back-office-hosted-mcp` (via `McpOAuthComposer.cs`) — must match `UMBRACO_OAUTH_CLIENT_ID` in `.dev.vars`
+- Local OAuth client ID: `umbraco-back-office-hosted-mcp` (via `demo-site/McpOAuthComposer.cs`) — must match `UMBRACO_OAUTH_CLIENT_ID` in `.dev.vars`
+- Umbraco Cloud OAuth client ID: `umbraco-forms-mcp-hosted` (`siteRouting` in `worker.ts`; the
+  `Umbraco.Mcp.HostedAuth` package's single-MCP `umbraco-{product}-mcp-hosted` convention). Every
+  Cloud project the Worker serves must register it.
+
+### CMS chaining
+
+stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@19` subprocess (`config/mcp-servers.ts`); a
+Worker can't spawn one, so `worker.ts` chains `@umbraco-cms/mcp-dev` **in-process** with
+`registerChainedTools` from `@umbraco-cms/mcp-hosted`. Same `cms--` prefix, and admin
+readonly/mode/slice settings apply to them too.
+
+The consent screen matches the CMS editor MCP: `worker.ts` leaves `enableConsentToolSelection`
+unset, so `ENABLE_CONSENT_TOOL_SELECTION` decides and it's **off** by default. No tool checkboxes,
+and every Forms and CMS tool is registered. Don't hardcode the option either way, or the env var
+can't turn it on. With it on, the CMS modes get their own section and are **opt-in**
+(`@umbraco-cms/mcp-hosted` behaviour): only the CMS modes ticked (`cms:<mode>`) are registered,
+and ticking only CMS modes leaves out the Forms tools.
+
+`DISABLE_MCP_CHAINING=true` works on the Worker as on stdio: `init()` skips loading `mcp-dev` and
+`registerChainedTools` (`isCmsChainingDisabled` in `worker.ts`), so only Forms tools are
+registered. With tool selection on, the consent screen still lists the CMS modes, because the
+library builds that section from `chainedServers` once at startup; ticking them adds nothing.
+
+The hosted E2E test (`tests/hosted-e2e/`) covers both screens and the chaining switch, and needs
+the demo site plus
+`@modelcontextprotocol/inspector` pinned at `1.0.1`, as in the CMS repos: newer 1.0.x releases
+drop the Inspector's proxy settings on the OAuth callback and never reconnect.
+
+- `@umbraco-cms/mcp-dev` is a **devDependency**: only the Worker bundle uses it, and wrangler builds
+  that from a checkout. Keep its major on this line's Umbraco major (`^19` here, `^18` on `dev`, `^17` on `v17/dev`).
+- It must share **one copy** of `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` with
+  this package. The hosted library puts the signed-in user's token on its SDK client; a second,
+  nested SDK copy under `mcp-dev` would send every CMS call without it. After bumping either,
+  `npm ls @umbraco-cms/mcp-server-sdk` must show `deduped` under `mcp-dev`.
+- Its collections are imported **on first use**, not at module scope (`umbraco-api/cms-collections-loader.ts`):
+  importing them builds every CMS tool's schemas, and Cloudflare caps Worker startup at 1 s of CPU.
+  `src/__tests__/startup-imports.test.ts` fails on a static import of `mcp-dev` in `worker.ts`.
+- Don't call mcp-dev's `setUmbracoVersion` — it's a module-level global, and one Worker serves many
+  sites; the hosted library passes the connected version per request instead. File-path uploads stay
+  off (mcp-dev's default), since a Worker has no filesystem.
 - `expectedUmbracoMajor: UMBRACO_TARGET_MAJOR` in the `options` object wires the version-mismatch check into every request (`env.UMBRACO_EXPECTED_MAJOR` overrides it, mirroring stdio's `UMBRACO_EXPECTED_MAJOR`). Checked fresh per request via a request-scoped `VersionCheckService` and folded into that request's `instructions` — deliberately **not** wired through `configureVersionCheckHook()`, since that hook is a module-level singleton shared by every request in the Worker isolate and would leak one user's/site's mismatch state into another's tool calls (see `createPerRequestServer` in `@umbraco-cms/mcp-hosted`)
 
 Run locally: `npx wrangler dev --port 8787`
