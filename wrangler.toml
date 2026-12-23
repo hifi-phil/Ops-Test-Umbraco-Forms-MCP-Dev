@@ -11,7 +11,7 @@
 # Local dev: npx wrangler dev
 # (Create .dev.vars with secrets for local development)
 
-name = "umbraco-forms-mcp"
+name = "ops-test-umbraco-forms-mcp"
 main = "src/worker.ts"
 compatibility_date = "2025-04-01"
 compatibility_flags = ["nodejs_compat_v2"]
