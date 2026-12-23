@@ -93,15 +93,16 @@ the Forms release tables in `api/relax-mid-line-fields.ts`.
 removed and `package.json` is `private`. Don't add publishing back.
 
 - **Trigger:** an issue titled `release <version>`, labelled `auto-releasing`.
-- **Branches:** `release/<version>` cut from `dev`, PR into `main`, merged
-  with a **merge commit** (`merge_method: merge`), never squashed. Then
-  `main` is merged back into `dev`, also with a merge commit.
+- **Branches:** `release/<version>` cut from `v18/dev`, PR into `v18/main`,
+  merged with a **merge commit** (`merge_method: merge`), never squashed. Then
+  `v18/main` is merged back into `v18/dev`, also with a merge commit. Never
+  across lines.
 - **Tag + GitHub Release:** `.github/workflows/release-tag.yml`, on push to
-  `main`: tags `v<version>` from `package.json`, prerelease for
+  `v18/main`: tags `v<version>` from `package.json`, prerelease for
   alpha/beta/rc. Agents never tag.
 - **Release note:** none for this copy. Don't post to Slack.
-- **This is the Umbraco 18 line, which isn't released in the trial.** Only
-  the Umbraco 19 line (`main`/`dev`) is; leave this line's branches alone.
+- **This is the Umbraco 18 line, which is released in the trial**, like the
+  Umbraco 19 line (`main`/`dev`). The Umbraco 17 line (`v17/*`) isn't; leave it alone.
 
 ## Commands
 
