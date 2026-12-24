@@ -32,7 +32,7 @@ const GetFormReferencedDescendantsTool: ToolDefinition<
 > = {
   name: "get-form-referenced-descendants",
   description:
-    "Lists the IDs of entities referenced by a form's own descendants (e.g. fields that reference other content), with paging via skip/take. Use get-form-referenced-by instead to see what references the form itself.",
+    "Reads Umbraco tracked references (not relations) and lists the IDs of entities referenced by a form's own descendants (e.g. fields that reference other content), with paging via skip/take. Use get-form-referenced-by instead to see what references the form itself. Not a pre-delete check: use get-form-has-relations for that.",
   inputSchema,
   outputSchema,
   slices: ["read"],

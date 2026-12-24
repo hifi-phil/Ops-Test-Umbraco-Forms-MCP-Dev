@@ -31,7 +31,7 @@ const outputSchema = z.object({
 const GetFormHasRelationsTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "get-form-has-relations",
   description:
-    "Checks whether a form has any relations to other Umbraco content (e.g. it is embedded on a page). Use this as a fast pre-check before deleting a form; use get-form-relations for the full list of related items.",
+    "Reads Umbraco relations (the relation table; no minimum Forms version) and returns a boolean: whether the form has any relation to other Umbraco content (e.g. it is embedded on a page). This is the canonical pre-delete check: run it before delete-form or delete-folder, and call get-form-relations for the list when it returns true. It reads relations, not tracked references (see get-form-referenced-by).",
   inputSchema,
   outputSchema,
   slices: ["read"],

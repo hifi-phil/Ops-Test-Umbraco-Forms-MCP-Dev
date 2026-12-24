@@ -21,7 +21,7 @@ const inputSchema = deleteFormByIdParams.shape;
 const DeleteFormTool: ToolDefinition<typeof inputSchema> = {
   name: "delete-form",
   description:
-    "Deletes an Umbraco Forms form by its ID. On Umbraco Forms 19.0 and later the form is moved to the Forms recycle bin, from where restore-form brings it back and delete-form-permanently removes it for good; earlier releases delete it permanently. It acts on the form definition, not its submitted entries. Use get-form-has-relations / get-form-relations first to check whether the form is referenced elsewhere (e.g. embedded on content pages) before deleting. Calling it on an ID that no longer exists returns a 404.",
+    "Deletes an Umbraco Forms form by its ID. On Umbraco Forms 19.0 and later the form is moved to the Forms recycle bin, from where restore-form brings it back and delete-form-permanently removes it for good; earlier releases delete it permanently. It acts on the form definition, not its submitted entries. Run get-form-has-relations first (the canonical pre-delete check; get-form-relations lists what it found) to check whether the form is referenced elsewhere (e.g. embedded on content pages) before deleting. Calling it on an ID that no longer exists returns a 404.",
   inputSchema,
   slices: ["delete"],
   annotations: {
