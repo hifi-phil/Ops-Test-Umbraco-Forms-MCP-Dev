@@ -25,7 +25,7 @@ const outputSchema = getFormAreReferencedResponse;
 const GetFormsAreReferencedTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "get-forms-are-referenced",
   description:
-    "Given a list of form IDs, returns only the subset that are referenced elsewhere in Umbraco (e.g. embedded on content). Use this to bulk-check several forms at once before considering deletion; for a single form prefer get-form-has-relations.",
+    "Reads Umbraco tracked references (not relations) for a list of form IDs and returns only the subset that are referenced elsewhere in Umbraco (e.g. embedded on content). Use it to bulk-check several forms at once; the pre-delete check for a single form is get-form-has-relations, which reads relations, a different mechanism.",
   inputSchema,
   outputSchema,
   slices: ["read"],

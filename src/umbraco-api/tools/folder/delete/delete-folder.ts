@@ -27,7 +27,8 @@ const DeleteFolderTool: ToolDefinition<typeof inputSchema> = {
     "form and folder inside it, is moved to the Forms recycle bin, from where restore-folder " +
     "brings it back and delete-folder-permanently removes it for good. Earlier releases " +
     "delete it permanently, and the folder " +
-    "should be empty first — use is-folder-empty to check. Calling it on an ID that no " +
+    "should be empty first — use is-folder-empty to check. Before deleting, run " +
+    "get-form-has-relations (the canonical pre-delete check) on each form inside it. Calling it on an ID that no " +
     "longer exists fails.",
   inputSchema,
   slices: ["delete"],

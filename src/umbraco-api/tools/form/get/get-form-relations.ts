@@ -24,7 +24,7 @@ const outputSchema = getFormByIdRelationsResponse;
 const GetFormRelationsTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "get-form-relations",
   description:
-    "Gets the full list of Umbraco relations for a form — the related node's key, name, type and relation type details. More detailed than get-form-has-relations, useful for understanding exactly what would be affected before deleting or moving a form.",
+    "Reads Umbraco relations (the relation table; works on every Forms release) for a form, and returns the full list: the related node's key, name, type and relation type details. Use it after get-form-has-relations reports true, to see exactly what would be affected before deleting or moving a form. It reads relations, not tracked references: for tracked references use get-form-referenced-by.",
   inputSchema,
   outputSchema,
   slices: ["read"],
