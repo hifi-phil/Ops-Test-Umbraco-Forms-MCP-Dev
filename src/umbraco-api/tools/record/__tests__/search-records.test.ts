@@ -87,8 +87,9 @@ describe("search-records", () => {
       expect(page1.totalNumberOfResults).toBe(total);
       expect(page1.results).toHaveLength(pageSize);
       expect(page1.nextCursor).toEqual(expect.any(String));
-      // The text content a model reads carries the cursor too.
-      expect(JSON.parse((first.content[0] as { text: string }).text).nextCursor).toBe(page1.nextCursor);
+      // The text content (when the SDK emits any: it is empty in structured-only mode) carries it too.
+      const text = (first.content[0] as { text?: string } | undefined)?.text;
+      if (text) expect(JSON.parse(text).nextCursor).toBe(page1.nextCursor);
 
       const second = await search(page1.nextCursor);
       expect(second.isError).not.toBe(true);
