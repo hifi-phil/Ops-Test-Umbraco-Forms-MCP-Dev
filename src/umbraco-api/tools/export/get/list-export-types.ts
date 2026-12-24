@@ -32,7 +32,7 @@ const ListExportTypesTool = {
   description:
     "Lists the export types/formats (e.g. Excel, CSV) available for generating a form's " +
     "record export, including each type's alias, display name, description, file " +
-    "extension, MIME type, and group. Use the returned alias as the exportType parameter " +
+    "extension, MIME type, and group. Pass the returned alias (or id) as the exportType parameter " +
     "for generate-form-export. Use this before generate-form-export to discover valid " +
     "export formats rather than guessing an alias.",
   inputSchema,

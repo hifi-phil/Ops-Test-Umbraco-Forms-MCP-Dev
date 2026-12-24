@@ -2,8 +2,10 @@ import {
   withStandardDecorators,
   createToolResult,
   ToolDefinition,
+  HttpResponse,
 } from "@umbraco-cms/mcp-server-sdk";
 import { getUmbracoFormsDeliveryAPI } from "../../../api/generated/umbracoFormsDeliveryApi.js";
+import { createDeliveryErrorResult } from "../shared/delivery-error.js";
 import {
   getUmbracoFormsDeliveryApiV1DefinitionsIdParams,
   getUmbracoFormsDeliveryApiV1DefinitionsIdQueryParams,
@@ -27,12 +29,19 @@ const GetFormDefinitionTool = {
   },
   handler: async (params) => {
     const client = getUmbracoFormsDeliveryAPI();
-    const result = await client.getUmbracoFormsDeliveryApiV1DefinitionsId(params.id, {
-      contentId: params.contentId,
-      culture: params.culture,
-      additionalData: params.additionalData,
-    });
-    return createToolResult(result);
+    const response = (await client.getUmbracoFormsDeliveryApiV1DefinitionsId(
+      params.id,
+      {
+        contentId: params.contentId,
+        culture: params.culture,
+        additionalData: params.additionalData,
+      },
+      { returnFullResponse: true }
+    )) as HttpResponse<unknown>;
+    if (response.status >= 400) {
+      return createDeliveryErrorResult("Get form definition", response.status, response.data);
+    }
+    return createToolResult(response.data);
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof getUmbracoFormsDeliveryApiV1DefinitionsIdResponse>;
 

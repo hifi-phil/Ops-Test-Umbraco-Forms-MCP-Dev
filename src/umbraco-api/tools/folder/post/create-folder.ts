@@ -10,9 +10,12 @@ import {
   withStandardDecorators,
   createToolResult,
   getApiClient,
+  UmbracoApiError,
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
   type HttpResponse,
+  type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -34,7 +37,6 @@ const inputSchema = {
 };
 
 const outputSchema = z.object({
-  success: z.boolean(),
   id: z.string().describe("The generated ID of the newly created folder."),
   name: z.string(),
   parentId: z.string().nullish(),
@@ -63,19 +65,13 @@ const CreateFolderTool: ToolDefinition<typeof inputSchema, typeof outputSchema> 
     const response = (await client.postFolder(
       payload,
       CAPTURE_RAW_HTTP_RESPONSE,
-    )) as unknown as HttpResponse;
+    )) as unknown as HttpResponse<ProblemDetails | void>;
 
     if (response.status < 200 || response.status >= 300) {
-      return createToolResult({
-        success: false,
-        id,
-        name,
-        parentId: parentId ?? null,
-      });
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     return createToolResult({
-      success: true,
       id,
       name,
       parentId: parentId ?? null,

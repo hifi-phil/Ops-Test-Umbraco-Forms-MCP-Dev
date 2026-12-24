@@ -10,7 +10,7 @@ exports[`get-record-metadata should return a zero count for a non-existent form 
 }
 `;
 
-exports[`get-record-metadata should return aggregate metadata for a form with no submissions 1`] = `
+exports[`get-record-metadata should return a zero count for a form with no submissions 1`] = `
 {
   "content": [],
   "structuredContent": {

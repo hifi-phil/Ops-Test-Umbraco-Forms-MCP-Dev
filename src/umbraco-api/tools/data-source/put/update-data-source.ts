@@ -15,6 +15,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
@@ -62,7 +63,7 @@ const UpdateDataSourceTool = {
     )) as HttpResponse<FormDataSource | ProblemDetails>;
 
     if (existingResponse.status < 200 || existingResponse.status >= 300) {
-      throw new UmbracoApiError(existingResponse.data as ProblemDetails);
+      throw new UmbracoApiError(toProblemDetails(existingResponse));
     }
 
     const existing = existingResponse.data as FormDataSource;

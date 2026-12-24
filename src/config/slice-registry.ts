@@ -30,7 +30,6 @@ export const toolSliceNames = [
   'import',
   'validate',
   'action',
-  'permissions',
   'workflow',
 ] as const;
 

@@ -20,6 +20,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
@@ -68,12 +69,7 @@ const CreateFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = 
     )) as HttpResponse<ProblemDetails | void>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as ProblemDetails) || {
-          status: response.status,
-          detail: response.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     return createToolResult({ success: true, id: complete.id });

@@ -18,6 +18,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -86,7 +87,7 @@ const AddFormFieldsTool = {
     )) as HttpResponse<FormDesign | ProblemDetails>;
 
     if (existingResponse.status < 200 || existingResponse.status >= 300) {
-      throw new UmbracoApiError(existingResponse.data as ProblemDetails);
+      throw new UmbracoApiError(toProblemDetails(existingResponse));
     }
 
     const existing = existingResponse.data as FormDesign;

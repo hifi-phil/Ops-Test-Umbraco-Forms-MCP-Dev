@@ -13,6 +13,7 @@ import {
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
   type HttpResponse,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import type { getUmbracoFormsManagementAPI } from "../../../api/generated/umbracoFormsManagementApi.js";
 import { postFormImportBody } from "../../../api/generated/umbracoFormsManagementApi.zod.js";
@@ -47,11 +48,7 @@ const ImportFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = 
       return createToolResult({ id: response.data });
     }
 
-    const errorData = (response.data as unknown as Record<string, unknown>) || {
-      status: response.status,
-      detail: response.statusText,
-    };
-    throw new UmbracoApiError(errorData);
+    throw new UmbracoApiError(toProblemDetails(response));
   },
 };
 

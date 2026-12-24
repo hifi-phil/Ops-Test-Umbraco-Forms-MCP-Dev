@@ -164,7 +164,7 @@ Available modes:
 | `forms-authoring` | Building forms: forms, templates, field types, pickers, folders, recycle bin, themes |
 | `data-sources` | Data sources and prevalue sources |
 | `submissions` | Submitted records, analytics, workflow types |
-| `admin` | Config, licensing, updates, members, email templates, export/import |
+| `admin` | Config, licensing, updates, members, email templates, export/import, acceptance tests, media |
 | `forms-management-all` | All 22 Forms management collections |
 | `umbraco-server` | Server information only |
 

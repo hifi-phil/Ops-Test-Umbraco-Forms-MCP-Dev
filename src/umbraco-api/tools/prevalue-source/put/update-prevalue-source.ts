@@ -17,6 +17,7 @@ import {
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
   type HttpResponse,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
@@ -71,12 +72,7 @@ const updatePrevalueSourceTool: ToolDefinition<typeof inputSchema, undefined> = 
     )) as HttpResponse<FieldPreValueSource>;
 
     if (currentResponse.status < 200 || currentResponse.status >= 300) {
-      throw new UmbracoApiError(
-        (currentResponse.data as unknown as Record<string, unknown>) || {
-          status: currentResponse.status,
-          detail: currentResponse.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(currentResponse));
     }
 
     const current = currentResponse.data;
