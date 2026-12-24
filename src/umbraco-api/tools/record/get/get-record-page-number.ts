@@ -55,9 +55,10 @@ const outputSchema = z.object({
 });
 
 // The endpoint answers with a bare number. The SDK client only parses application/json
-// bodies, so any other content type (text/plain) arrives as the string "3".
+// bodies, so any other content type (text/plain) arrives as the string "3" (possibly
+// quoted or padded), not a number.
 const parsePageNumber = (data: unknown): number | undefined => {
-  const value = typeof data === "string" && data.trim() !== "" ? Number(data) : data;
+  const value = typeof data === "string" ? Number(data.trim().replace(/^"(.*)"$/, "$1")) : data;
   return typeof value === "number" && Number.isInteger(value) ? value : undefined;
 };
 
@@ -90,7 +91,14 @@ const GetRecordPageNumberTool = {
       );
     }
 
-    return createToolResult({ pageNumber: parsePageNumber(response.data) });
+    const pageNumber = parsePageNumber(response.data);
+    if (pageNumber === undefined && response.data !== undefined && (response.data as unknown) !== "") {
+      return createToolResultError(
+        `get-record-page-number: unexpected page number in the API response: ${JSON.stringify(response.data)}`,
+      );
+    }
+
+    return createToolResult({ pageNumber });
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
 
