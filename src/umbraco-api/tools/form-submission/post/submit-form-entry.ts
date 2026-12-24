@@ -1,12 +1,12 @@
 import * as zod from "zod";
 import {
   createToolResult,
-  createToolResultError,
   ToolDefinition,
   HttpResponse,
 } from "@umbraco-cms/mcp-server-sdk";
 import { getUmbracoFormsDeliveryAPI } from "../../../api/generated/umbracoFormsDeliveryApi.js";
 import { withBodyDecorators } from "../../shared/body-text.js";
+import { createDeliveryErrorResult } from "../shared/delivery-error.js";
 
 const inputSchema = {
   formId: zod.string().uuid().describe("The form ID to submit an entry for. Use list-forms to find form IDs."),
@@ -47,9 +47,7 @@ const SubmitFormEntryTool = {
     )) as HttpResponse<void>;
 
     if (response.status >= 400) {
-      return createToolResultError({
-        error: `Form submission failed with status ${response.status}`,
-      });
+      return createDeliveryErrorResult("Form submission", response.status, response.data);
     }
 
     return createToolResult({

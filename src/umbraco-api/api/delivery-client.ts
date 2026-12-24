@@ -96,7 +96,8 @@ export const deliveryInstance = async <T>(
   }
 
   if (resp.status >= 400) {
-    const error: Error & { response?: { status: number; data: T } } = new Error(`Request failed with status code ${resp.status}`);
+    const detail = data === undefined || data === null || data === "" ? "" : `: ${typeof data === "string" ? data : JSON.stringify(data)}`;
+    const error: Error & { response?: { status: number; data: T } } = new Error(`Request failed with status code ${resp.status}${detail}`);
     error.response = { status: resp.status, data };
     throw error;
   }
