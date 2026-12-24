@@ -30,7 +30,7 @@ const DeleteFolderTool: ToolDefinition<typeof inputSchema> = {
     "should be empty first — use is-folder-empty to check. On any release, before deleting, " +
     "list the forms in the folder and in all its subfolders (get-form-tree-children, repeated " +
     "for each subfolder) and run get-form-has-relations (the canonical pre-delete check) on " +
-    "each form. Calling it on an ID that no longer exists fails.",
+    "each form; if one returns true, use get-form-relations to see what would be affected. Calling delete-folder on an ID that no longer exists fails.",
   inputSchema,
   slices: ["delete"],
   annotations: { destructiveHint: true },
