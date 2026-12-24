@@ -15,6 +15,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -67,12 +68,7 @@ const CreateFolderTool: ToolDefinition<typeof inputSchema, typeof outputSchema> 
     )) as unknown as HttpResponse<ProblemDetails | void>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as ProblemDetails) || {
-          status: response.status,
-          detail: response.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     return createToolResult({

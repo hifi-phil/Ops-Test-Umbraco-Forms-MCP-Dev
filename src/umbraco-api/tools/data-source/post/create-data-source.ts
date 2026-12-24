@@ -16,6 +16,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -69,7 +70,7 @@ const CreateDataSourceTool = {
     )) as HttpResponse<FormDataSource | ProblemDetails>;
 
     if (scaffoldResponse.status < 200 || scaffoldResponse.status >= 300) {
-      throw new UmbracoApiError(scaffoldResponse.data as ProblemDetails);
+      throw new UmbracoApiError(toProblemDetails(scaffoldResponse));
     }
 
     const scaffold = scaffoldResponse.data as FormDataSource;
@@ -90,7 +91,7 @@ const CreateDataSourceTool = {
     )) as HttpResponse<ProblemDetails | void>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(response.data as ProblemDetails);
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     return createToolResult({

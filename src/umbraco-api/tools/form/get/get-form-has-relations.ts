@@ -12,6 +12,7 @@ import {
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
   type HttpResponse,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type { getUmbracoFormsManagementAPI } from "../../../api/generated/umbracoFormsManagementApi.js";
@@ -46,12 +47,7 @@ const GetFormHasRelationsTool: ToolDefinition<typeof inputSchema, typeof outputS
     )) as unknown as HttpResponse<boolean>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as unknown as { status: number; detail?: string }) ?? {
-          status: response.status,
-          detail: response.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     return createToolResult({ hasRelations: Boolean(response.data) });

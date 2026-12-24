@@ -13,6 +13,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
@@ -74,9 +75,7 @@ const GetFormVersionTool: ToolDefinition<typeof inputSchema, typeof outputSchema
     )) as unknown as HttpResponse<FormVersionResponseModel | ProblemDetails>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as ProblemDetails) || { status: response.status, detail: response.statusText },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     const version = response.data as FormVersionResponseModel;
