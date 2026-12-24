@@ -61,6 +61,7 @@ describe("delete-form-permanently", () => {
     const schema = z.object(deleteFormPermanentlyTool.inputSchema);
     expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000" }).success).toBe(false);
     expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: false }).success).toBe(false);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: "true" }).success).toBe(false);
     expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: true }).success).toBe(true);
   });
 });

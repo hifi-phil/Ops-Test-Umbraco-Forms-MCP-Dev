@@ -27,7 +27,7 @@ const EmptyRecycleBinTool: ToolDefinition<typeof inputSchema> = {
   description:
     "Permanently deletes every form and folder in the Forms recycle bin, with their workflows and version history. " +
     "This cannot be undone. Nothing is deleted if the bin holds a form the current user has been denied access to. " +
-    "List the contents with get-recycle-bin-root (and get-recycle-bin-children for trashed folders) and ask the user first; pass confirm: true only after they agree. To remove a single " +
+    "List the contents with get-recycle-bin-root (and get-recycle-bin-children for trashed folders) and show the user what is in the bin. Ask them first, and pass confirm: true only after they agree. To remove a single " +
     "item use delete-form-permanently or delete-folder-permanently.",
   inputSchema,
   slices: ["delete"],

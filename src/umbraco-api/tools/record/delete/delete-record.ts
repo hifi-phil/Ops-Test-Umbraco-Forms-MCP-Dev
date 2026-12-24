@@ -29,7 +29,7 @@ const DeleteRecordTool: ToolDefinition<typeof inputSchema> = {
   name: "delete-record",
   description:
     "Permanently deletes one form entry (record). This cannot be undone, and entries often hold personal data a " +
-    "site may be required to keep or to erase - ask the user first, and pass confirm: true only after they agree. Find record IDs with " +
+    "site may be required to keep or to erase. Ask the user first, and pass confirm: true only after they agree. Find record IDs with " +
     "search-records. Needs the Forms \"delete entries\" permission, which Forms does not give even administrators " +
     "by default - a 403 means it has not been granted.",
   inputSchema,

@@ -42,7 +42,8 @@ describe("empty-recycle-bin", () => {
   it("should reject input without confirm: true", () => {
     const schema = z.object(emptyRecycleBinTool.inputSchema);
     expect(schema.safeParse({}).success).toBe(false);
-    expect(schema.safeParse({  confirm: false }).success).toBe(false);
-    expect(schema.safeParse({  confirm: true }).success).toBe(true);
+    expect(schema.safeParse({ confirm: false }).success).toBe(false);
+    expect(schema.safeParse({ confirm: "true" }).success).toBe(false);
+    expect(schema.safeParse({ confirm: true }).success).toBe(true);
   });
 });
