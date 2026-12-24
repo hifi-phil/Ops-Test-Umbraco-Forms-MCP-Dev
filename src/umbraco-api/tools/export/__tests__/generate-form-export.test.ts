@@ -86,4 +86,10 @@ describe("generate-form-export", () => {
 
     expect(result.isError).toBe(true);
   });
+
+  it("should not offer skip, take or cursor inputs", () => {
+    for (const key of ["skip", "take", "cursor"]) {
+      expect(generateFormExportTool.inputSchema).not.toHaveProperty(key);
+    }
+  });
 });

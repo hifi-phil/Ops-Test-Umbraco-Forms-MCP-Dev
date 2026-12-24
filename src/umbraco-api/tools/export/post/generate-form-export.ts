@@ -27,17 +27,11 @@ const inputSchema = {
   exportType: postExportQueryParams.shape.exportType.describe(
     'Alias of the export format to generate (e.g. "excel", "csv"). Use list-export-types to see the aliases available for this form.',
   ),
-  skip: postExportQueryParams.shape.skip.describe(
-    "Number of matching records to skip before starting the export. Use with take to export a subset/page of records.",
-  ),
-  take: postExportQueryParams.shape.take.describe(
-    "Maximum number of records to include in the export.",
-  ),
   memberKey: postExportQueryParams.shape.memberKey.describe(
     "Restrict the export to records submitted by a specific member.",
   ),
   sortBy: postExportQueryParams.shape.sortBy.describe(
-    "Field alias to sort exported records by before applying skip/take.",
+    "Field alias to sort exported records by.",
   ),
   sortOrder: postExportQueryParams.shape.sortOrder.describe(
     "Sort direction (Ascending or Descending) applied together with sortBy.",

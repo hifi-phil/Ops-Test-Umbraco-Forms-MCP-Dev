@@ -9,6 +9,7 @@
 import {
   withStandardDecorators,
   createToolResult,
+  createToolResultError,
   getApiClient,
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
@@ -29,7 +30,17 @@ const inputSchema = {
   ),
   // IncludeAdditionalData (Forms 18.2) is forced on by the server for searches and has no
   // bearing on counts or page numbers, so it is not offered.
-  ...getFormByFormIdRecordPageNumberQueryParams.omit({ IncludeAdditionalData: true }).shape,
+  // skip is meaningless here (the tool computes the page), and take is exposed as pageSize:
+  // an input named take alongside skip would be stripped for cursor paging, which this tool
+  // is not.
+  ...getFormByFormIdRecordPageNumberQueryParams.omit({
+    IncludeAdditionalData: true,
+    skip: true,
+    take: true,
+  }).shape,
+  pageSize: getFormByFormIdRecordPageNumberQueryParams.shape.take.describe(
+    "Number of records per page the page number is calculated for. Use the same page size you page search-records with. Defaults to 50.",
+  ),
   recordId: getFormByFormIdRecordPageNumberQueryParams.shape.recordId
     .unwrap()
     .describe("ID of the record to locate. Required — this tool is meaningless without it."),
@@ -40,7 +51,7 @@ const outputSchema = z.object({
     .number()
     .int()
     .optional()
-    .describe("The page the target record falls on, given the take/sort/filter options."),
+    .describe("The page the target record falls on, given the pageSize/sort/filter options."),
 });
 
 const GetRecordPageNumberTool = {
@@ -48,7 +59,7 @@ const GetRecordPageNumberTool = {
   description:
     "Finds which page a specific record falls on for a given page size, sort order, and " +
     "filters — the same options used by search-records. Pass the target record's ID via " +
-    "recordId, along with the same take/sortBy/sortOrder/filter/states/date-range options " +
+    "recordId, along with the same pageSize/sortBy/sortOrder/filter/states/date-range options " +
     "you'd use for search-records, to get back the page number containing it. Use this to " +
     "jump straight to the page containing a known record instead of paging through results " +
     "manually.",
@@ -58,13 +69,19 @@ const GetRecordPageNumberTool = {
   annotations: {
     readOnlyHint: true,
   },
-  handler: async ({ formId, ...query }) => {
+  handler: async ({ formId, pageSize, ...rest }) => {
     const client = getApiClient<ApiClient>();
     const response = (await client.getFormByFormIdRecordPageNumber(
       formId,
-      query,
+      { ...rest, take: pageSize },
       CAPTURE_RAW_HTTP_RESPONSE,
     )) as HttpResponse<number | void>;
+
+    if (response.status < 200 || response.status >= 300) {
+      return createToolResultError(
+        `get-record-page-number failed: the API returned status ${response.status}.`,
+      );
+    }
 
     return createToolResult({
       pageNumber: typeof response.data === "number" ? response.data : undefined,

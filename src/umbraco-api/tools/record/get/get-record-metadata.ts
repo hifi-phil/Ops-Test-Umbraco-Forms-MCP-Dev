@@ -25,8 +25,9 @@ const inputSchema = {
     "ID of the form whose record metadata to fetch.",
   ),
   // IncludeAdditionalData (Forms 18.2) is forced on by the server for searches and has no
-  // bearing on counts or page numbers, so it is not offered.
-  ...getFormByFormIdRecordMetadataQueryParams.omit({ IncludeAdditionalData: true }).shape,
+  // bearing on counts or page numbers, so it is not offered. skip/take don't apply to an
+  // aggregate over all matching records.
+  ...getFormByFormIdRecordMetadataQueryParams.omit({ IncludeAdditionalData: true, skip: true, take: true }).shape,
 };
 
 const outputSchema = getFormByFormIdRecordMetadataResponse;
