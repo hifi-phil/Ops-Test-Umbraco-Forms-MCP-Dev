@@ -192,6 +192,7 @@ tests/
 | `UMBRACO_EXCLUDE_SLICES` | `--umbraco-exclude-slices` | Exclude these slices |
 | `UMBRACO_READONLY` | `--umbraco-readonly` | Block write operations |
 | `DISABLE_MCP_CHAINING` | `--disable-mcp-chaining` | Disable MCP server chaining |
+| `UMBRACO_FORMS_API_KEY` | `--umbraco-forms-api-key` | Forms Delivery API key, used by the `form-submission` tools |
 | `UMBRACO_EXPECTED_MAJOR` | `--umbraco-expected-major` | Overrides the generated target major (`UMBRACO_TARGET_MAJOR` in `config/umbraco-target.generated.ts`) for the version-mismatch check/block — set only when deliberately targeting a different Umbraco major |
 
 Custom fields defined in `config/server-config.ts`.
@@ -200,12 +201,12 @@ Custom fields defined in `config/server-config.ts`.
 
 **slice-registry.ts** - Valid slice names for tool categorization:
 - Base slices: `create`, `read`, `update`, `delete`, `list`
-- Extended: `tree`, `search`, `publish`, `move`, `copy`, etc.
+- Extended: `search`, `tree`, `move`, `copy`, `scaffold`, `export`, `import`, `validate`, `action`, `workflow`
 - Tools with empty slices array are categorized as `other`
 
 **mode-registry.ts** - Named groups mapping to collections:
-- Example: `example` mode includes `example` collection
-- Users set `UMBRACO_TOOL_MODES=example,content` to enable groups
+- Example: `forms-authoring` mode includes the `form`, `form-template`, `field-type`, `picker`, `folder`, `recycle-bin` and `theme` collections
+- Users set `UMBRACO_TOOL_MODES=forms-authoring,submissions` to enable groups
 
 ## Tool Conventions
 
@@ -328,7 +329,7 @@ import type { McpDevTools } from "@umbraco-forms/mcp/tool-types";
 
 If your MCP is private/internal and no other MCP will chain to it, you can remove the `postbuild` script and the `./tool-types` export — neither is required for the server to run.
 
-See the [SDK docs](../packages/mcp-server-sdk/README.md) and the published [Tool Types Codegen guide](https://docs.umbraco.com/) for full usage.
+See the published [Tool Types Codegen guide](https://docs.umbraco.com/) for full usage.
 
 ## API Client
 
