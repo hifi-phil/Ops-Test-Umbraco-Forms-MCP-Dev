@@ -7,7 +7,6 @@ exports[`create-folder should create a folder at the root 1`] = `
     "id": "00000000-0000-0000-0000-000000000000",
     "name": "_Test Create Folder",
     "parentId": null,
-    "success": true,
   },
 }
 `;

@@ -30,13 +30,12 @@ describe("create-folder", () => {
     );
 
     const data = validateToolResponse(createFolderTool, result);
-    expect(data.success).toBe(true);
     createdId = data.id;
 
     expect(createSnapshotResult(result, data.id)).toMatchSnapshot();
   });
 
-  it("should report failure for a non-existent parentId", async () => {
+  it("should return an error for a non-existent parentId", async () => {
     const context = createMockRequestHandlerExtra();
 
     const result = await createFolderTool.handler(
@@ -44,7 +43,7 @@ describe("create-folder", () => {
       context,
     );
 
-    const data = validateToolResponse(createFolderTool, result);
-    expect(data.success).toBe(false);
+    expect(result.isError).toBe(true);
+    expect(result).toMatchSnapshot();
   });
 });
