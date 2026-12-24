@@ -41,7 +41,7 @@ const inputSchema = {
     take: true,
   }).shape,
   pageSize: getFormByFormIdRecordPageNumberQueryParams.shape.take.describe(
-    "Number of records per page the page number is calculated for. Use the same page size you page search-records with. If omitted, the server's default page size applies.",
+    "Number of records per page the page number is calculated for. search-records pages at a fixed size you cannot set, so pass that size here for the page number to line up with its pages. If omitted, the server's default page size applies.",
   ),
   recordId: getFormByFormIdRecordPageNumberQueryParams.shape.recordId
     .unwrap()
@@ -60,11 +60,11 @@ const GetRecordPageNumberTool = {
   name: "get-record-page-number",
   description:
     "Finds which page a specific record falls on for a given page size, sort order, and " +
-    "filters — the same options used by search-records. Pass the target record's ID via " +
-    "recordId, along with the same pageSize/sortBy/sortOrder/filter/states/date-range options " +
-    "you'd use for search-records, to get back the page number containing it. Use this to " +
-    "jump straight to the page containing a known record instead of paging through results " +
-    "manually.",
+    "filters. Pass the target record's ID via recordId, along with the sortBy/sortOrder/" +
+    "filter/states/date-range options you used for search-records, to get back the page " +
+    "number containing it. Set pageSize to the size search-records pages at (it has no " +
+    "page-size input of its own). Use this to jump straight to the page containing a known " +
+    "record instead of paging through results manually.",
   inputSchema,
   outputSchema,
   slices: ["read"],
