@@ -14,6 +14,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type { getUmbracoFormsManagementAPI } from "../../../api/generated/umbracoFormsManagementApi.js";
@@ -54,12 +55,7 @@ const CopyFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
     )) as HttpResponse<ProblemDetails | void>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as ProblemDetails) || {
-          status: response.status,
-          detail: response.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     const location = response.headers?.Location || response.headers?.location;
