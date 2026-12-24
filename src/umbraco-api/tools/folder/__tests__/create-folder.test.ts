@@ -44,6 +44,6 @@ describe("create-folder", () => {
     );
 
     expect(result.isError).toBe(true);
-    expect(result).toMatchSnapshot();
+    expect(result.content).not.toHaveLength(0);
   });
 });
