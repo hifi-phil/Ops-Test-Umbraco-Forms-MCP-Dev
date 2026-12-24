@@ -25,7 +25,7 @@ const outputSchema = getFormSearchResponse;
 const SearchFormsTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "search-forms",
   description:
-    "Searches forms by name (partial match via the query parameter), with paging via skip/take. Use this to find a specific form by name rather than paging through the whole list with list-forms.",
+    "Searches forms by name (partial match via the query parameter). Use this to find a specific form by name rather than paging through the whole list with list-forms. Paged with a cursor: pass the cursor from the previous response's nextCursor to get the next page; omit it for the first page.",
   inputSchema,
   outputSchema,
   slices: ["search"],

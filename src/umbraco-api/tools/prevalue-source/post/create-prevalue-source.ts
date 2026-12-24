@@ -20,6 +20,7 @@ import {
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
   type HttpResponse,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
@@ -85,12 +86,7 @@ const createPrevalueSourceTool: ToolDefinition<typeof inputSchema, typeof output
     )) as HttpResponse<FieldPreValueSource>;
 
     if (scaffoldResponse.status < 200 || scaffoldResponse.status >= 300) {
-      throw new UmbracoApiError(
-        (scaffoldResponse.data as unknown as Record<string, unknown>) || {
-          status: scaffoldResponse.status,
-          detail: scaffoldResponse.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(scaffoldResponse));
     }
 
     const scaffold = scaffoldResponse.data;
@@ -109,13 +105,7 @@ const createPrevalueSourceTool: ToolDefinition<typeof inputSchema, typeof output
     )) as HttpResponse;
 
     if (response.status < 200 || response.status >= 300) {
-      const errorData = response.data as Record<string, unknown> | undefined;
-      throw new UmbracoApiError(
-        errorData || {
-          status: response.status,
-          detail: response.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     const location = response.headers?.Location || response.headers?.location;

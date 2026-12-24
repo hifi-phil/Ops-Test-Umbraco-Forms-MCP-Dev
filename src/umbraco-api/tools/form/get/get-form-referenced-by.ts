@@ -29,7 +29,7 @@ const outputSchema = getFormByIdReferencedByResponse;
 const GetFormReferencedByTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "get-form-referenced-by",
   description:
-    "Lists the entities (documents, media, members, etc.) that reference a given form, with paging via skip/take. Use this to understand the blast radius before deleting or significantly changing a form.",
+    "Reads Umbraco tracked references and lists the entities (documents, media, members, etc.) that reference a given form. A different mechanism from the relations read by get-form-has-relations and get-form-relations, so the two may not return the same set. Not the pre-delete check (that is get-form-has-relations); use it for a second view of what references the form. Paged with a cursor: pass the cursor from the previous response's nextCursor to get the next page; omit it for the first page.",
   inputSchema,
   outputSchema,
   slices: ["read"],

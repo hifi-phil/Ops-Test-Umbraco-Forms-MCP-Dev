@@ -35,7 +35,6 @@ describe("get-record-metadata", () => {
 
     const result = await getRecordMetadataTool.handler({
         formId,
-        cursor: undefined,
         memberKey: undefined,
         sortBy: undefined,
         sortOrder: undefined,
@@ -57,7 +56,6 @@ describe("get-record-metadata", () => {
 
     const result = await getRecordMetadataTool.handler({
         formId,
-        cursor: undefined,
         memberKey: undefined,
         sortBy: undefined,
         sortOrder: undefined,
@@ -81,7 +79,6 @@ describe("get-record-metadata", () => {
     const result = await getRecordMetadataTool.handler(
       {
         formId: "00000000-0000-0000-0000-000000000000",
-        cursor: undefined,
         memberKey: undefined,
         sortBy: undefined,
         sortOrder: undefined,
@@ -99,5 +96,11 @@ describe("get-record-metadata", () => {
     // for an unknown formId — it computes an aggregate over zero matching records instead.
     expect(result.isError).toBeFalsy();
     expect(createSnapshotResult(result)).toMatchSnapshot();
+  });
+
+  it("should not offer skip, take or cursor inputs", () => {
+    for (const key of ["skip", "take", "cursor"]) {
+      expect(getRecordMetadataTool.inputSchema).not.toHaveProperty(key);
+    }
   });
 });

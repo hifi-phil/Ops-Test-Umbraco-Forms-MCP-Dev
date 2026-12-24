@@ -4,6 +4,7 @@
  * Permanently deletes a single form entry (record).
  */
 
+import { z } from "zod";
 import {
   withStandardDecorators,
   executeVoidApiCall,
@@ -19,13 +20,16 @@ type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 const inputSchema = {
   formId: deleteFormByFormIdRecordByRecordIdParams.shape.formId.describe("ID of the form the record belongs to."),
   recordId: deleteFormByFormIdRecordByRecordIdParams.shape.recordId.describe("ID of the record to delete."),
+  confirm: z
+    .literal(true)
+    .describe("Must be true. Pass it only after the user has agreed to this irreversible action."),
 };
 
 const DeleteRecordTool: ToolDefinition<typeof inputSchema> = {
   name: "delete-record",
   description:
     "Permanently deletes one form entry (record). This cannot be undone, and entries often hold personal data a " +
-    "site may be required to keep or to erase - confirm with the user before calling it. Find record IDs with " +
+    "site may be required to keep or to erase. Ask the user first, and pass confirm: true only after they agree. Find record IDs with " +
     "search-records. Needs the Forms \"delete entries\" permission, which Forms does not give even administrators " +
     "by default - a 403 means it has not been granted.",
   inputSchema,

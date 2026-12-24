@@ -13,6 +13,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type { getUmbracoFormsManagementAPI } from "../../../api/generated/umbracoFormsManagementApi.js";
@@ -64,9 +65,7 @@ const CreateRecordTool: ToolDefinition<typeof inputSchema, typeof outputSchema> 
     )) as unknown as HttpResponse<{ id?: string } | ProblemDetails>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as ProblemDetails) || { status: response.status, detail: response.statusText },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     // The spec declares no body, but the server answers 201 with { id }.

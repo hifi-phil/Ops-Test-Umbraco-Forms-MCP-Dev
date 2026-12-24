@@ -8,9 +8,13 @@
 
 import {
   withStandardDecorators,
-  executeGetApiCall,
+  getApiClient,
+  createToolResult,
+  UmbracoApiError,
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
+  type HttpResponse,
+  type ProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import type { getUmbracoFormsManagementAPI } from "../../../api/generated/umbracoFormsManagementApi.js";
 import {
@@ -20,24 +24,45 @@ import {
 
 type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
+type ExportTypeItem = { alias: string; id: string };
+
+/**
+ * Finds the other identifier of the export type the caller named: its id if they gave the alias,
+ * its alias if they gave the id. The endpoint has been seen rejecting the alias that
+ * list-export-types returns, so the handler retries with whichever form it didn't try.
+ */
+async function resolveAlternateIdentifier(
+  client: ApiClient,
+  formId: string | undefined,
+  exportType: string,
+): Promise<string | undefined> {
+  const response = (await client.getExportTypes(
+    { formId },
+    CAPTURE_RAW_HTTP_RESPONSE,
+  )) as unknown as HttpResponse<ExportTypeItem[]>;
+  if (response.status < 200 || response.status >= 300 || !Array.isArray(response.data)) {
+    return undefined;
+  }
+  const wanted = exportType.toLowerCase();
+  const match = response.data.find(
+    (t) => t.alias.toLowerCase() === wanted || t.id.toLowerCase() === wanted,
+  );
+  if (!match) return undefined;
+  return match.alias.toLowerCase() === wanted ? match.id : match.alias;
+}
+
 const inputSchema = {
   formId: postExportQueryParams.shape.formId.describe(
     "ID of the form whose submitted records to export.",
   ),
   exportType: postExportQueryParams.shape.exportType.describe(
-    'Alias of the export format to generate (e.g. "excel", "csv"). Use list-export-types to see the aliases available for this form.',
-  ),
-  skip: postExportQueryParams.shape.skip.describe(
-    "Number of matching records to skip before starting the export. Use with take to export a subset/page of records.",
-  ),
-  take: postExportQueryParams.shape.take.describe(
-    "Maximum number of records to include in the export.",
+    'Export format to generate: the alias (e.g. "csvSubmittedValues") or the id that list-export-types returns for it. Use list-export-types to see what is available for this form.',
   ),
   memberKey: postExportQueryParams.shape.memberKey.describe(
     "Restrict the export to records submitted by a specific member.",
   ),
   sortBy: postExportQueryParams.shape.sortBy.describe(
-    "Field alias to sort exported records by before applying skip/take.",
+    "Field alias to sort exported records by.",
   ),
   sortOrder: postExportQueryParams.shape.sortOrder.describe(
     "Sort direction (Ascending or Descending) applied together with sortBy.",
@@ -72,7 +97,7 @@ const GenerateFormExportTool = {
     "given export format. Returns the formId and fileName of the generated file — pass " +
     "both to download-export-file to retrieve it afterward. This only starts generation " +
     "and returns file identifiers; it does not return the file's contents. Use " +
-    "list-export-types first to find a valid exportType alias for the form.",
+    "list-export-types first to find a valid exportType (alias or id) for the form.",
   inputSchema,
   outputSchema,
   slices: ["export"],
@@ -82,9 +107,29 @@ const GenerateFormExportTool = {
     idempotentHint: false,
   },
   handler: async (params) => {
-    return executeGetApiCall<ReturnType<ApiClient["postExport"]>, ApiClient>((client) =>
-      client.postExport(params, CAPTURE_RAW_HTTP_RESPONSE),
-    );
+    const client = getApiClient<ApiClient>();
+    const generate = async (exportType: string | undefined) =>
+      (await client.postExport(
+        { ...params, exportType },
+        CAPTURE_RAW_HTTP_RESPONSE,
+      )) as unknown as HttpResponse<{ formId: string; fileName: string } | ProblemDetails>;
+
+    let response = await generate(params.exportType);
+
+    if (response.status === 400 && params.exportType) {
+      const alternate = await resolveAlternateIdentifier(client, params.formId, params.exportType);
+      if (alternate) {
+        const retry = await generate(alternate);
+        if (retry.status >= 200 && retry.status < 300) response = retry;
+      }
+    }
+
+    if (response.status < 200 || response.status >= 300) {
+      throw new UmbracoApiError(
+        (response.data as ProblemDetails) || { status: response.status, detail: response.statusText },
+      );
+    }
+    return createToolResult(response.data as { formId: string; fileName: string });
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
 

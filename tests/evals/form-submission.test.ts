@@ -47,6 +47,7 @@ describe("Form Submission Operations", () => {
     "should read a form definition and submit an entry using its field aliases",
     runScenarioTest({
       prompt: `Complete these tasks in order, using the Umbraco Forms tools:
+The user has already agreed to every permanent deletion and destructive action below: pass confirm: true to those tools.
 1. Generate a unique identifier using the current timestamp.
 2. Create a simple form named "Eval Submission {timestamp}" with one text field labelled "Name".
 3. Get the form's public definition with get-form-definition and note the alias of the "Name" field. Use only the alias returned there; never guess it.

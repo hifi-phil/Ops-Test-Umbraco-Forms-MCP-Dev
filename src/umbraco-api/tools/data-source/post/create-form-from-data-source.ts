@@ -15,6 +15,7 @@ import {
   type ToolDefinition,
   type HttpResponse,
   type ProblemDetails,
+  toProblemDetails,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
@@ -51,7 +52,7 @@ async function findExactNameFormIds(client: ApiClient, formName: string): Promis
   }
 
   if (searchResponse.status < 200 || searchResponse.status >= 300) {
-    throw new UmbracoApiError(searchResponse.data as ProblemDetails);
+    throw new UmbracoApiError(toProblemDetails(searchResponse));
   }
 
   const paged = searchResponse.data as PagedBasicFormModel;
@@ -75,7 +76,7 @@ async function findExactNameFormIdsInFullList(client: ApiClient, formName: strin
   const response = (await client.getForm(CAPTURE_RAW_HTTP_RESPONSE)) as HttpResponse<BasicForm[] | ProblemDetails>;
 
   if (response.status < 200 || response.status >= 300) {
-    throw new UmbracoApiError(response.data as ProblemDetails);
+    throw new UmbracoApiError(toProblemDetails(response));
   }
 
   const ids = (response.data as BasicForm[]).filter((form) => form.name === formName).map((form) => form.id);
@@ -119,7 +120,7 @@ const CreateFormFromDataSourceTool = {
     )) as HttpResponse<DataSourceWizard | ProblemDetails>;
 
     if (scaffoldResponse.status < 200 || scaffoldResponse.status >= 300) {
-      throw new UmbracoApiError(scaffoldResponse.data as ProblemDetails);
+      throw new UmbracoApiError(toProblemDetails(scaffoldResponse));
     }
 
     const scaffold = scaffoldResponse.data as DataSourceWizard;
@@ -142,12 +143,7 @@ const CreateFormFromDataSourceTool = {
     )) as HttpResponse<ProblemDetails | void>;
 
     if (response.status < 200 || response.status >= 300) {
-      throw new UmbracoApiError(
-        (response.data as ProblemDetails) || {
-          status: response.status,
-          detail: response.statusText,
-        },
-      );
+      throw new UmbracoApiError(toProblemDetails(response));
     }
 
     // Fast path: use a Location header if one is ever present. Confirmed

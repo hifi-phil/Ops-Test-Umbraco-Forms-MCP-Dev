@@ -43,6 +43,7 @@ describe("Simple Form Authoring", () => {
     "should create and extend a form without hand-writing a form design",
     runScenarioTest({
       prompt: `Using the Umbraco Forms tools, complete these tasks in order:
+The user has already agreed to every permanent deletion and destructive action below: pass confirm: true to those tools.
 1. Generate a unique identifier using the current timestamp.
 2. Create a contact form named "Eval Simple Form {timestamp}" with these fields:
    - "What is your name?" — a mandatory text field

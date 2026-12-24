@@ -27,7 +27,7 @@ const outputSchema = getFormCollectionResponse;
 const ListFormsTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "list-forms",
   description:
-    "Lists forms with paging support. Provide skip/take to page through results; omit both to get all forms in one page (default page size is very large). Returns each form's ID, name, field summary and entry count, plus the total count. Prefer this over list-all-forms when paging is needed, or search-forms when filtering by name.",
+    "Lists forms. Paged with a cursor: pass the cursor from the previous response's nextCursor to get the next page; omit it for the first page. The default page is large enough to return every form at once, so nextCursor is normally absent. Returns each form's ID, name, field summary and entry count, plus the total count. Prefer this over list-all-forms when paging is needed, or search-forms when filtering by name.",
   inputSchema,
   outputSchema,
   slices: ["list"],
