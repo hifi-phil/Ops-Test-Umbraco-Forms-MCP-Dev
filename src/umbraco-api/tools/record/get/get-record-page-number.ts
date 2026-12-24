@@ -22,6 +22,8 @@ import {
   getFormByFormIdRecordPageNumberQueryParams,
 } from "../../../api/generated/umbracoFormsManagementApi.zod.js";
 
+import { resolvePageNumber } from "../shared/parse-page-number.js";
+
 type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
 const inputSchema = {
@@ -39,7 +41,7 @@ const inputSchema = {
     take: true,
   }).shape,
   pageSize: getFormByFormIdRecordPageNumberQueryParams.shape.take.describe(
-    "Number of records per page the page number is calculated for. Use the same page size you page search-records with. Defaults to 50.",
+    "Number of records per page the page number is calculated for. Use the same page size you page search-records with. If omitted, the server's default page size applies.",
   ),
   recordId: getFormByFormIdRecordPageNumberQueryParams.shape.recordId
     .unwrap()
@@ -53,14 +55,6 @@ const outputSchema = z.object({
     .optional()
     .describe("The page the target record falls on, given the pageSize/sort/filter options."),
 });
-
-// The endpoint answers with a bare number. The SDK client only parses application/json
-// bodies, so any other content type (text/plain) arrives as the string "3" (possibly
-// quoted or padded), not a number.
-const parsePageNumber = (data: unknown): number | undefined => {
-  const value = typeof data === "string" ? Number(data.trim().replace(/^"(.*)"$/, "$1")) : data;
-  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
-};
 
 const GetRecordPageNumberTool = {
   name: "get-record-page-number",
@@ -91,16 +85,14 @@ const GetRecordPageNumberTool = {
       );
     }
 
-    const pageNumber = parsePageNumber(response.data);
-    // The server answers a JSON null (or an empty body) when it finds no page for the record.
-    const noPage = response.data == null || (response.data as unknown) === "";
-    if (pageNumber === undefined && !noPage) {
+    const resolved = resolvePageNumber(response.data);
+    if (resolved.error) {
       return createToolResultError(
         `get-record-page-number: unexpected page number in the API response: ${JSON.stringify(response.data)}`,
       );
     }
 
-    return createToolResult({ pageNumber });
+    return createToolResult({ pageNumber: resolved.pageNumber });
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
 
