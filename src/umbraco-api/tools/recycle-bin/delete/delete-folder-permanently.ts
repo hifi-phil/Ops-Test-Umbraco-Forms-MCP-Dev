@@ -4,6 +4,7 @@
  * Permanently deletes a folder that is already in the Forms recycle bin.
  */
 
+import { z } from "zod";
 import {
   withStandardDecorators,
   executeVoidApiCallWithOptions,
@@ -19,6 +20,9 @@ type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
 const inputSchema = {
   id: deleteFolderByIdPermanentParams.shape.id.describe("ID of the trashed folder to delete permanently."),
+  confirm: z
+    .literal(true)
+    .describe("Must be true. Pass it only after the user has agreed to this irreversible action."),
 };
 
 const DeleteFolderPermanentlyTool: ToolDefinition<typeof inputSchema> = {
@@ -26,7 +30,7 @@ const DeleteFolderPermanentlyTool: ToolDefinition<typeof inputSchema> = {
   description:
     "Permanently deletes a folder that is already in the Forms recycle bin, together with every form and folder inside it. " +
     "This cannot be undone. Only works on a trashed folder: move a live one to the recycle bin with delete-folder first. " +
-    "Confirm with the user before calling this.",
+    "Ask the user first, and pass confirm: true only after they agree.",
   inputSchema,
   slices: ["delete"],
   annotations: {

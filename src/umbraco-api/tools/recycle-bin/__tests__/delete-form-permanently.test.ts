@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
@@ -28,7 +29,7 @@ describe("delete-form-permanently", () => {
     formId = (await new FormBuilder().withName(TEST_NAME).create()).getId();
     await trashForm(formId);
 
-    const result = await deleteFormPermanentlyTool.handler({ id: formId }, context);
+    const result = await deleteFormPermanentlyTool.handler({ id: formId, confirm: true }, context);
 
     expect(createSnapshotResult(result)).toMatchSnapshot();
     const form = await getFormByIdTool.handler({ id: formId, applyDictionaryTranslations: undefined }, context);
@@ -39,7 +40,7 @@ describe("delete-form-permanently", () => {
     const context = createMockRequestHandlerExtra();
     formId = (await new FormBuilder().withName(TEST_NAME).create()).getId();
 
-    const result = await deleteFormPermanentlyTool.handler({ id: formId }, context);
+    const result = await deleteFormPermanentlyTool.handler({ id: formId, confirm: true }, context);
 
     expect(result.isError).toBe(true);
     // The server answers with plain text; the tool must still return it as ProblemDetails JSON.
@@ -51,8 +52,15 @@ describe("delete-form-permanently", () => {
   it("should return an error for an unknown id", async () => {
     const context = createMockRequestHandlerExtra();
 
-    const result = await deleteFormPermanentlyTool.handler({ id: UNKNOWN_ID }, context);
+    const result = await deleteFormPermanentlyTool.handler({ id: UNKNOWN_ID, confirm: true }, context);
 
     expect(result.isError).toBe(true);
+  });
+
+  it("should reject input without confirm: true", () => {
+    const schema = z.object(deleteFormPermanentlyTool.inputSchema);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000" }).success).toBe(false);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: false }).success).toBe(false);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: true }).success).toBe(true);
   });
 });

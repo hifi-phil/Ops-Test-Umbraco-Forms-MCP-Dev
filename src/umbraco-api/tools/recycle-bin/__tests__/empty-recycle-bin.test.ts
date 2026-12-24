@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
@@ -30,11 +31,18 @@ describe("empty-recycle-bin", () => {
     formId = (await new FormBuilder().withName(TEST_NAME).create()).getId();
     await trashForm(formId);
 
-    const result = await emptyRecycleBinTool.handler(context);
+    const result = await emptyRecycleBinTool.handler({ confirm: true }, context);
 
     expect(createSnapshotResult(result)).toMatchSnapshot();
     const root = validateToolResponse(getRecycleBinRootTool, await getRecycleBinRootTool.handler(context));
     expect(root.total).toBe(0);
     expect((await getFormByIdTool.handler({ id: formId, applyDictionaryTranslations: undefined }, context)).isError).toBe(true);
+  });
+
+  it("should reject input without confirm: true", () => {
+    const schema = z.object(emptyRecycleBinTool.inputSchema);
+    expect(schema.safeParse({}).success).toBe(false);
+    expect(schema.safeParse({  confirm: false }).success).toBe(false);
+    expect(schema.safeParse({  confirm: true }).success).toBe(true);
   });
 });

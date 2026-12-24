@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
@@ -37,11 +38,11 @@ describe("delete-record", () => {
     const recordId = await createRecord();
 
     await RecordTestFormHelper.withDeleteEntriesPermission(async () => {
-      const result = await deleteRecordTool.handler({ formId, recordId }, context);
+      const result = await deleteRecordTool.handler({ formId, recordId, confirm: true }, context);
       expect(createSnapshotResult(result)).toMatchSnapshot();
 
       // Deleting it again fails: it is gone.
-      const again = await deleteRecordTool.handler({ formId, recordId }, context);
+      const again = await deleteRecordTool.handler({ formId, recordId, confirm: true }, context);
       expect(again.isError).toBe(true);
     });
   });
@@ -50,9 +51,16 @@ describe("delete-record", () => {
     const context = createMockRequestHandlerExtra();
     const recordId = await createRecord();
 
-    const result = await deleteRecordTool.handler({ formId, recordId }, context);
+    const result = await deleteRecordTool.handler({ formId, recordId, confirm: true }, context);
 
     expect(result.isError).toBe(true);
     expect(validateErrorResult(result)).toMatchObject({ status: 403 });
+  });
+
+  it("should reject input without confirm: true", () => {
+    const schema = z.object(deleteRecordTool.inputSchema);
+    expect(schema.safeParse({ formId: "00000000-0000-0000-0000-000000000000", recordId: "00000000-0000-0000-0000-000000000000" }).success).toBe(false);
+    expect(schema.safeParse({ formId: "00000000-0000-0000-0000-000000000000", recordId: "00000000-0000-0000-0000-000000000000", confirm: false }).success).toBe(false);
+    expect(schema.safeParse({ formId: "00000000-0000-0000-0000-000000000000", recordId: "00000000-0000-0000-0000-000000000000", confirm: true }).success).toBe(true);
   });
 });

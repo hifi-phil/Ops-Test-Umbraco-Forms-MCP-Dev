@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
@@ -32,7 +33,7 @@ describe("delete-folder-permanently", () => {
     const formId = (await new FormBuilder().withName(TEST_FORM_NAME).withFolderId(folderId).create()).getId();
     await trashFolder(folderId);
 
-    const result = await deleteFolderPermanentlyTool.handler({ id: folderId }, context);
+    const result = await deleteFolderPermanentlyTool.handler({ id: folderId, confirm: true }, context);
 
     expect(createSnapshotResult(result)).toMatchSnapshot();
     expect((await getFolderByIdTool.handler({ id: folderId }, context)).isError).toBe(true);
@@ -43,7 +44,7 @@ describe("delete-folder-permanently", () => {
     const context = createMockRequestHandlerExtra();
     folderId = await FormTestHelper.createFolder(TEST_FOLDER_NAME);
 
-    const result = await deleteFolderPermanentlyTool.handler({ id: folderId }, context);
+    const result = await deleteFolderPermanentlyTool.handler({ id: folderId, confirm: true }, context);
 
     expect(result.isError).toBe(true);
     // The server answers with plain text; the tool must still return it as ProblemDetails JSON.
@@ -53,8 +54,15 @@ describe("delete-folder-permanently", () => {
   it("should return an error for an unknown id", async () => {
     const context = createMockRequestHandlerExtra();
 
-    const result = await deleteFolderPermanentlyTool.handler({ id: UNKNOWN_ID }, context);
+    const result = await deleteFolderPermanentlyTool.handler({ id: UNKNOWN_ID, confirm: true }, context);
 
     expect(result.isError).toBe(true);
+  });
+
+  it("should reject input without confirm: true", () => {
+    const schema = z.object(deleteFolderPermanentlyTool.inputSchema);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000" }).success).toBe(false);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: false }).success).toBe(false);
+    expect(schema.safeParse({ id: "00000000-0000-0000-0000-000000000000", confirm: true }).success).toBe(true);
   });
 });

@@ -4,6 +4,7 @@
  * Permanently deletes a form that is already in the Forms recycle bin.
  */
 
+import { z } from "zod";
 import {
   withStandardDecorators,
   executeVoidApiCallWithOptions,
@@ -19,6 +20,9 @@ type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
 const inputSchema = {
   id: deleteFormByIdPermanentParams.shape.id.describe("ID of the trashed form to delete permanently."),
+  confirm: z
+    .literal(true)
+    .describe("Must be true. Pass it only after the user has agreed to this irreversible action."),
 };
 
 const DeleteFormPermanentlyTool: ToolDefinition<typeof inputSchema> = {
@@ -26,7 +30,7 @@ const DeleteFormPermanentlyTool: ToolDefinition<typeof inputSchema> = {
   description:
     "Permanently deletes a form that is already in the Forms recycle bin, together with its workflows, version history and user permissions. " +
     "This cannot be undone. Only works on a trashed form: move a live one to the recycle bin with delete-form first. " +
-    "Confirm with the user before calling this.",
+    "Ask the user first, and pass confirm: true only after they agree.",
   inputSchema,
   slices: ["delete"],
   annotations: {

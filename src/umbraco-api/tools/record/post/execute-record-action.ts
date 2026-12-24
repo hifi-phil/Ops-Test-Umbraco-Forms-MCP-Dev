@@ -29,6 +29,9 @@ const inputSchema = {
     .array(z.guid())
     .min(1)
     .describe("IDs of the existing records to run the action against."),
+  confirm: z
+    .literal(true)
+    .describe("Must be true. Pass it only after the user has agreed to this irreversible action."),
 };
 
 const ExecuteRecordActionTool = {
@@ -38,7 +41,7 @@ const ExecuteRecordActionTool = {
     "get-record-set-actions for the available actions and their IDs) against one or more " +
     "existing records of a form. Some actions are destructive or irreversible (e.g. " +
     "delete); always check the action's needsConfirm and confirmMessage first and confirm " +
-    "with the user before calling this for a destructive action. Not idempotent — running " +
+    "with the user. Ask the user first for every action, and pass confirm: true only after they agree. Not idempotent — running " +
     "the same action twice re-applies it and may error if the records are no longer in a " +
     "valid state for it.",
   inputSchema,
