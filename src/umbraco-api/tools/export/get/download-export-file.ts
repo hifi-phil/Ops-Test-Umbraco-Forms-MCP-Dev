@@ -70,14 +70,24 @@ const DownloadExportFileTool = {
       });
     }
 
-    const file = response.data as unknown as { type?: string; size?: number } | undefined;
+    // The SDK client reads non-JSON bodies as text and reports headers separately, so the
+    // metadata comes from the headers, with the body's byte length as the size fallback.
+    const headers = (response as { headers?: Record<string, string> }).headers ?? {};
+    const contentLength = Number(headers["content-length"]);
+    const body = response.data as unknown;
+    const bodySize =
+      typeof body === "string"
+        ? Buffer.byteLength(body)
+        : body instanceof Blob
+          ? body.size
+          : undefined;
 
     return createToolResult({
       success: true,
       formId,
       fileName,
-      contentType: typeof file?.type === "string" ? file.type : undefined,
-      sizeBytes: typeof file?.size === "number" ? file.size : undefined,
+      contentType: headers["content-type"] ?? (body instanceof Blob ? body.type || undefined : undefined),
+      sizeBytes: Number.isFinite(contentLength) && contentLength > 0 ? contentLength : bodySize,
     });
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
