@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { setupTestEnvironment, createMockRequestHandlerExtra, RecordTestFormHelper } from "./setup.js";
 import executeRecordActionTool from "../post/execute-record-action.js";
 import getRecordSetActionsTool from "../get/get-record-set-actions.js";
@@ -40,7 +41,7 @@ describe("execute-record-action", () => {
     const recordId = await RecordEntryHelper.createEntry(formId, fieldId, "true");
     const action = actions.find((candidate) => candidate.alias === alias)!;
 
-    const result = await executeRecordActionTool.handler({ formId, actionId: action.id, recordKeys: [recordId] }, context);
+    const result = await executeRecordActionTool.handler({ formId, actionId: action.id, recordKeys: [recordId], confirm: true }, context);
 
     expect(result.isError).toBeFalsy();
     expect((await RecordEntryHelper.getEntry(formId, recordId))?.state).toBe(state);
@@ -54,6 +55,7 @@ describe("execute-record-action", () => {
         formId,
         actionId,
         recordKeys: ["00000000-0000-0000-0000-000000000001"],
+        confirm: true,
       },
       context,
     );
@@ -72,10 +74,20 @@ describe("execute-record-action", () => {
         formId: "00000000-0000-0000-0000-000000000000",
         actionId,
         recordKeys: ["00000000-0000-0000-0000-000000000001"],
+        confirm: true,
       },
       context,
     );
 
     expect(result.isError).toBe(true);
+  });
+
+  it("should reject input without confirm: true", () => {
+    const base = { formId: "00000000-0000-0000-0000-000000000000", actionId, recordKeys: ["00000000-0000-0000-0000-000000000001"] };
+    const schema = z.object(executeRecordActionTool.inputSchema);
+    expect(schema.safeParse(base).success).toBe(false);
+    expect(schema.safeParse({ ...base, confirm: false }).success).toBe(false);
+    expect(schema.safeParse({ ...base, confirm: "true" }).success).toBe(false);
+    expect(schema.safeParse({ ...base, confirm: true }).success).toBe(true);
   });
 });

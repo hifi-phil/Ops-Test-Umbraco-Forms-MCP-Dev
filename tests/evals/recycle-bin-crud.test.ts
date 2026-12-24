@@ -34,6 +34,7 @@ describe("Recycle Bin Operations", () => {
     "should trash, find, restore and permanently delete a form",
     runScenarioTest({
       prompt: `Complete these tasks in order, using the Umbraco Forms tools:
+The user has already agreed to every permanent deletion and destructive action below: pass confirm: true to those tools.
 1. Generate a unique identifier using the current timestamp.
 2. Create a simple form named "Eval Recycle Bin {timestamp}" with one text field labelled "Name".
 3. Delete the form (this moves it to the recycle bin).

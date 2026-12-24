@@ -4,6 +4,7 @@
  * Permanently deletes everything in the Forms recycle bin.
  */
 
+import { z } from "zod";
 import {
   withStandardDecorators,
   executeVoidApiCall,
@@ -15,13 +16,20 @@ import { withFormsFeature } from "../../shared/forms-version.js";
 
 type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
-const EmptyRecycleBinTool: ToolDefinition<undefined> = {
+const inputSchema = {
+  confirm: z
+    .literal(true)
+    .describe("Must be true. Pass it only after the user has agreed to this irreversible action."),
+};
+
+const EmptyRecycleBinTool: ToolDefinition<typeof inputSchema> = {
   name: "empty-recycle-bin",
   description:
     "Permanently deletes every form and folder in the Forms recycle bin, with their workflows and version history. " +
     "This cannot be undone. Nothing is deleted if the bin holds a form the current user has been denied access to. " +
-    "List the contents with get-recycle-bin-root (and get-recycle-bin-children for trashed folders) and confirm with the user before calling this; to remove a single " +
+    "List the contents with get-recycle-bin-root (and get-recycle-bin-children for trashed folders) and show the user what is in the bin. Ask them first, and pass confirm: true only after they agree. To remove a single " +
     "item use delete-form-permanently or delete-folder-permanently.",
+  inputSchema,
   slices: ["delete"],
   annotations: {
     destructiveHint: true,

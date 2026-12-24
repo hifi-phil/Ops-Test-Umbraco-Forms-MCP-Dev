@@ -32,6 +32,7 @@ describe("Folder CRUD Operations", () => {
     "should complete a full create-read-update-delete folder workflow",
     runScenarioTest({
       prompt: `Complete these tasks in order, using the Umbraco Forms folder tools:
+The user has already agreed to every permanent deletion and destructive action below: pass confirm: true to those tools.
 1. Generate a unique identifier using the current timestamp.
 2. Create a new folder named "Eval Test Folder {timestamp}" at the root (no parent folder).
 3. Check that the folder you just created is empty.

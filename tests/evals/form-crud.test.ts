@@ -49,6 +49,7 @@ describe("Form CRUD Operations", () => {
     "should complete a full create-read-update-delete form workflow",
     runScenarioTest({
       prompt: `Complete these tasks in order, using the Umbraco Forms form tools:
+The user has already agreed to every permanent deletion and destructive action below: pass confirm: true to those tools.
 1. Generate a unique identifier using the current timestamp.
 2. Call get-form-scaffold to get a blank form design. This returns a complete FormDesign object with all required GUIDs already generated — do NOT invent any IDs yourself.
 3. Create the form by calling create-form with that exact scaffold object, changing ONLY the top-level "name" field to "Eval Test Form {timestamp}". Every other field (id, pages, fieldsets, fields, workflows, settings, etc.) must be passed through completely unchanged from the scaffold.
