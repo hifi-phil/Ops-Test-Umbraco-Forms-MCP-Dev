@@ -51,7 +51,7 @@
 
 ### chained (1)
 
-- `cms`
+- `get-chained-info`
 
 ### config (1)
 
