@@ -32,7 +32,6 @@ describe("get-record-page-number", () => {
       {
         formId,
         recordId: "00000000-0000-0000-0000-000000000001",
-        cursor: undefined,
         memberKey: undefined,
         sortBy: undefined,
         sortOrder: undefined,
@@ -41,6 +40,7 @@ describe("get-record-page-number", () => {
         filter: undefined,
         states: undefined,
         recordIds: undefined,
+        pageSize: undefined,
       },
       context,
     );
@@ -55,7 +55,6 @@ describe("get-record-page-number", () => {
       {
         formId: "00000000-0000-0000-0000-000000000000",
         recordId: "00000000-0000-0000-0000-000000000001",
-        cursor: undefined,
         memberKey: undefined,
         sortBy: undefined,
         sortOrder: undefined,
@@ -64,6 +63,7 @@ describe("get-record-page-number", () => {
         filter: undefined,
         states: undefined,
         recordIds: undefined,
+        pageSize: undefined,
       },
       context,
     );
@@ -72,5 +72,37 @@ describe("get-record-page-number", () => {
     // this endpoint does not 404 for an unknown formId — it just reports no page number.
     expect(result.isError).toBeFalsy();
     expect(createSnapshotResult(result)).toMatchSnapshot();
+  });
+
+  it("should not offer skip, take or cursor inputs", () => {
+    const inputs = Object.keys(getRecordPageNumberTool.inputSchema ?? {});
+    expect(inputs).toContain("pageSize");
+    for (const key of ["skip", "take", "cursor"]) {
+      expect(inputs).not.toContain(key);
+    }
+  });
+
+  it("should return an error when the API call fails", async () => {
+    const context = createMockRequestHandlerExtra();
+
+    const result = await getRecordPageNumberTool.handler(
+      {
+        formId,
+        recordId: "00000000-0000-0000-0000-000000000001",
+        memberKey: undefined,
+        sortBy: undefined,
+        // Not a valid enum member: the server rejects it with a 400 while binding the query.
+        sortOrder: "NotASortOrder" as unknown as "Ascending",
+        startDate: undefined,
+        endDate: undefined,
+        filter: undefined,
+        states: undefined,
+        recordIds: undefined,
+        pageSize: undefined,
+      },
+      context,
+    );
+
+    expect(result.isError).toBe(true);
   });
 });
