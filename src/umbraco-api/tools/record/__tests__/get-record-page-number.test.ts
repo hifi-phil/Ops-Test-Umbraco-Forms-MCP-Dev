@@ -121,9 +121,10 @@ describe("get-record-page-number", () => {
       {
         formId,
         recordId: "00000000-0000-0000-0000-000000000001",
-        memberKey: "not-a-valid-member-key",
+        memberKey: undefined,
         sortBy: undefined,
-        sortOrder: undefined,
+        // Not a valid enum member: the server rejects it with a 400 while binding the query.
+        sortOrder: "NotASortOrder" as unknown as "Ascending",
         startDate: undefined,
         endDate: undefined,
         filter: undefined,

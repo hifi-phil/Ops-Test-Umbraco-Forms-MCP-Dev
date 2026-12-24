@@ -54,6 +54,13 @@ const outputSchema = z.object({
     .describe("The page the target record falls on, given the pageSize/sort/filter options."),
 });
 
+// The endpoint answers with a bare number. The SDK client only parses application/json
+// bodies, so any other content type (text/plain) arrives as the string "3".
+const parsePageNumber = (data: unknown): number | undefined => {
+  const value = typeof data === "string" && data.trim() !== "" ? Number(data) : data;
+  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
+};
+
 const GetRecordPageNumberTool = {
   name: "get-record-page-number",
   description:
@@ -83,9 +90,7 @@ const GetRecordPageNumberTool = {
       );
     }
 
-    return createToolResult({
-      pageNumber: typeof response.data === "number" ? response.data : undefined,
-    });
+    return createToolResult({ pageNumber: parsePageNumber(response.data) });
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
 
