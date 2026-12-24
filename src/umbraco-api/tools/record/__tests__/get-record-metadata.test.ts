@@ -1,31 +1,36 @@
+import { setupTestEnvironment, createMockRequestHandlerExtra, createSnapshotResult } from "./setup.js";
+import { RecordEntryHelper } from "./helpers/record-entry-helper.js";
 import {
-  setupTestEnvironment,
-  createMockRequestHandlerExtra,
-  createSnapshotResult,
-  RecordTestFormHelper,
-} from "./setup.js";
+  FormSubmissionBuilder,
+  TEST_FIELD_ALIAS,
+} from "../../form-submission/__tests__/helpers/form-submission-builder.js";
 import getRecordMetadataTool from "../get/get-record-metadata.js";
 
-/**
- * See search-records.test.ts for why no form on this instance has real submitted
- * records. A count of zero for a real, empty form is still a genuine response from
- * the real API, not a fabricated one.
- */
 describe("get-record-metadata", () => {
   setupTestEnvironment();
 
+  let builder: FormSubmissionBuilder;
   let formId: string;
+  let fieldId: string;
 
   beforeAll(async () => {
-    formId = await RecordTestFormHelper.createTestForm();
+    // A form with a free-text field, so any value passes the field's validation.
+    builder = await new FormSubmissionBuilder().withName("_Test get-record-metadata").create();
+    formId = builder.getId();
+    const fields = builder.getDesign().pages[0].fieldSets[0].containers[0].fields;
+    fieldId = fields.find((field) => field.alias === TEST_FIELD_ALIAS)!.id;
   });
 
   afterAll(async () => {
-    await RecordTestFormHelper.deleteTestForm(formId);
+    // Deleting the form removes its records too.
+    await builder?.delete();
   });
 
-  it("should return aggregate metadata for a form with no submissions", async () => {
+  it("should return a count equal to the number of seeded records", async () => {
     const context = createMockRequestHandlerExtra();
+    await RecordEntryHelper.createEntry(formId, fieldId, "one");
+    await RecordEntryHelper.createEntry(formId, fieldId, "two");
+    await RecordEntryHelper.createEntry(formId, fieldId, "three");
 
     const result = await getRecordMetadataTool.handler(
       {
@@ -44,7 +49,10 @@ describe("get-record-metadata", () => {
       context,
     );
 
-    expect(createSnapshotResult(result, formId)).toMatchSnapshot();
+    expect(result.isError).toBeFalsy();
+    const data = result.structuredContent as { count: number; lastSubmittedDate: string };
+    expect(data.count).toBe(3);
+    expect(data.lastSubmittedDate).toBeTruthy();
   });
 
   it("should return a zero count for a non-existent form (the metadata endpoint does not validate form existence)", async () => {
