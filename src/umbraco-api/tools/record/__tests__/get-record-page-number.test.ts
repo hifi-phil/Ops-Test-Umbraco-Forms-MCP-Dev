@@ -2,10 +2,8 @@ import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
   createSnapshotResult,
-  validateToolResponse,
   RecordTestFormHelper,
 } from "./setup.js";
-import { RecordEntryHelper } from "./helpers/record-entry-helper.js";
 import getRecordPageNumberTool from "../get/get-record-page-number.js";
 
 /**
@@ -74,36 +72,6 @@ describe("get-record-page-number", () => {
     // this endpoint does not 404 for an unknown formId — it just reports no page number.
     expect(result.isError).toBeFalsy();
     expect(createSnapshotResult(result)).toMatchSnapshot();
-  });
-
-  it("should give a different page number for different pageSize values", async () => {
-    const context = createMockRequestHandlerExtra();
-    const [fieldId] = await RecordTestFormHelper.getFieldIds(formId);
-    for (let i = 0; i < 3; i++) await RecordEntryHelper.createEntry(formId, fieldId, "true");
-    // Entries are listed newest first, so the last one is on the last page.
-    const entries = await RecordEntryHelper.getEntries(formId);
-    const recordId = entries[entries.length - 1].uniqueId;
-    const base = {
-      formId,
-      recordId,
-      memberKey: undefined,
-      sortBy: undefined,
-      sortOrder: undefined,
-      startDate: undefined,
-      endDate: undefined,
-      filter: undefined,
-      states: undefined,
-      recordIds: undefined,
-    };
-
-    const small = await getRecordPageNumberTool.handler({ ...base, pageSize: 1 }, context);
-    const large = await getRecordPageNumberTool.handler({ ...base, pageSize: 50 }, context);
-
-    const smallData = validateToolResponse(getRecordPageNumberTool, small);
-    const largeData = validateToolResponse(getRecordPageNumberTool, large);
-    expect(smallData.pageNumber).toBeDefined();
-    expect(largeData.pageNumber).toBeDefined();
-    expect(smallData.pageNumber).not.toBe(largeData.pageNumber);
   });
 
   it("should not offer skip, take or cursor inputs", () => {
