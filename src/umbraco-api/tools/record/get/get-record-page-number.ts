@@ -92,7 +92,9 @@ const GetRecordPageNumberTool = {
     }
 
     const pageNumber = parsePageNumber(response.data);
-    if (pageNumber === undefined && response.data !== undefined && (response.data as unknown) !== "") {
+    // The server answers a JSON null (or an empty body) when it finds no page for the record.
+    const noPage = response.data == null || (response.data as unknown) === "";
+    if (pageNumber === undefined && !noPage) {
       return createToolResultError(
         `get-record-page-number: unexpected page number in the API response: ${JSON.stringify(response.data)}`,
       );
