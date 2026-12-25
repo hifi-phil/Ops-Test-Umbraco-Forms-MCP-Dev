@@ -28,8 +28,8 @@ const ListDataSourcesTool = {
     "Lists Umbraco Forms data sources (connections used to feed forms with external " +
     "data, such as SQL queries, Umbraco members, or XML files), with the total count. " +
     "Paged with a cursor: pass the cursor from the previous response's nextCursor to get " +
-    "the next page; omit it for the first page. The default page returns every data " +
-    "source at once, so nextCursor is normally absent. Use this to discover existing data source ids before " +
+    "the next page; omit it for the first page. Returns up to 50 data sources per " +
+    "page; nextCursor is absent on the last page. Use this to discover existing data source ids before " +
     "reading, updating, or deleting a specific one with get-data-source.",
   inputSchema,
   outputSchema: getDataSourceResponse,
