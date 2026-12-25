@@ -22,9 +22,12 @@ import {
   getFormByFormIdRecordPageNumberQueryParams,
 } from "../../../api/generated/umbracoFormsManagementApi.zod.js";
 
+import { DEFAULT_PAGE_SIZE } from "../shared/default-page-size.js";
 import { resolvePageNumber } from "../shared/parse-page-number.js";
 
 type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
+
+const DEFAULT_SORT_BY = "created";
 
 const inputSchema = {
   formId: getFormByFormIdRecordPageNumberParams.shape.formId.describe(
@@ -41,7 +44,12 @@ const inputSchema = {
     take: true,
   }).shape,
   pageSize: getFormByFormIdRecordPageNumberQueryParams.shape.take.describe(
-    "Number of records per page the page number is calculated for. The result is only meaningful for pages of this size. If omitted, the server's default page size applies.",
+    `Number of records per page the page number is calculated for. The result is only meaningful for pages of this size. Defaults to ${DEFAULT_PAGE_SIZE}, the same as search-records, so the page number matches its pages.`,
+  ),
+  // The endpoint answers null for every record unless a sort field is sent (found in #62), so
+  // the tool defaults it rather than leave the caller with no page number.
+  sortBy: getFormByFormIdRecordPageNumberQueryParams.shape.sortBy.describe(
+    `Field to sort the records by, as for search-records. Defaults to "${DEFAULT_SORT_BY}": the server returns no page number at all when no sort field is sent.`,
   ),
   recordId: getFormByFormIdRecordPageNumberQueryParams.shape.recordId
     .unwrap()
@@ -63,8 +71,11 @@ const GetRecordPageNumberTool = {
     "filters. Pass the target record's ID via recordId, along with the sortBy/sortOrder/" +
     "filter/states/date-range options you used for search-records, to get back the page " +
     "number containing it. pageSize is the page size the number is calculated for; the " +
-    "number is only meaningful for pages of that size (the server's default applies if " +
-    "omitted). Use this to jump straight to the page containing a known " +
+    `number is only meaningful for pages of that size (defaults to ${DEFAULT_PAGE_SIZE}, as in search-records). ` +
+    "sortBy defaults to \"created\" because the server returns no page number " +
+    "without a sort field; created, updated and state work, other values (e.g. submitted) may give " +
+    "no page number even when the record exists. A missing pageNumber therefore does not prove the " +
+    "record is absent. Use this to jump straight to the page containing a known " +
     "record instead of paging through results manually.",
   inputSchema,
   outputSchema,
@@ -72,11 +83,11 @@ const GetRecordPageNumberTool = {
   annotations: {
     readOnlyHint: true,
   },
-  handler: async ({ formId, pageSize, ...rest }) => {
+  handler: async ({ formId, pageSize, sortBy, ...rest }) => {
     const client = getApiClient<ApiClient>();
     const response = (await client.getFormByFormIdRecordPageNumber(
       formId,
-      { ...rest, take: pageSize },
+      { ...rest, sortBy: sortBy ?? DEFAULT_SORT_BY, take: pageSize ?? DEFAULT_PAGE_SIZE },
       CAPTURE_RAW_HTTP_RESPONSE,
     )) as HttpResponse<number | void>;
 
@@ -95,7 +106,9 @@ const GetRecordPageNumberTool = {
       );
     }
 
-    return createToolResult({ pageNumber: resolved.pageNumber });
+    // With a sort field the server answers 0, not null, for a record it can't find. Pages
+    // start at 1, so 0 means "no page".
+    return createToolResult({ pageNumber: resolved.pageNumber === 0 ? undefined : resolved.pageNumber });
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
 
