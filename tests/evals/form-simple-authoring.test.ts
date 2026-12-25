@@ -15,9 +15,8 @@
  * the point is that an agent can get this right from the tool descriptions
  * alone, which is what the old flow could not do.
  *
- * The field labels are chosen to include a question mark and an ampersand —
- * the characters the SDK's default URL-oriented sanitiser used to reject in
- * form text (see src/umbraco-api/tools/shared/body-text.ts).
+ * The field labels are chosen to include a question mark and an ampersand,
+ * which ordinary form text must be able to contain.
  */
 
 import { describe, it } from "@jest/globals";

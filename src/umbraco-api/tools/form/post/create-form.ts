@@ -13,6 +13,7 @@
  */
 
 import {
+  withStandardDecorators,
   getApiClient,
   createToolResult,
   UmbracoApiError,
@@ -28,7 +29,6 @@ import type {
   FormDesign,
 } from "../../../api/generated/umbracoFormsManagementApi.js";
 import { postFormBody } from "../../../api/generated/umbracoFormsManagementApi.zod.js";
-import { withBodyDecorators } from "../../shared/body-text.js";
 import { withFormDesignDefaults } from "../shared/build-form-design.js";
 import { makeOptional } from "../shared/optional-shape.js";
 import { relaxedPagesSchema } from "../shared/form-pages-schema.js";
@@ -76,4 +76,4 @@ const CreateFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = 
   },
 };
 
-export default withBodyDecorators(CreateFormTool);
+export default withStandardDecorators(CreateFormTool);
