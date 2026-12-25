@@ -1,8 +1,7 @@
 /**
  * Export Form Tool
  *
- * Downloads a form definition as an importable file, keyed by a previously
- * generated export GUID.
+ * Exports a form definition, keyed by the form's own ID.
  */
 
 import {
@@ -25,7 +24,7 @@ const outputSchema = getFormExportResponse;
 const ExportFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "export-form",
   description:
-    "Downloads the exported file content for a form export identified by its GUID. This is the second step of an export flow (the export GUID is typically produced by an export-preparation step in the Umbraco backoffice); it does not export a form by its own ID.",
+    "Exports a form definition. Pass the form's own ID as `guid` (the same ID the backoffice export action uses). Returns the form definition the backoffice offers as a download, which can be saved and later imported.",
   inputSchema,
   outputSchema,
   slices: ["export"],
