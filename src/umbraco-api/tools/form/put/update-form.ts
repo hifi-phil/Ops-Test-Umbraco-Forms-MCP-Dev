@@ -15,6 +15,7 @@ import {
   executeVoidApiCall,
   CAPTURE_RAW_HTTP_RESPONSE,
   type ToolDefinition,
+  withStandardDecorators,
 } from "@umbraco-cms/mcp-server-sdk";
 import type {
   getUmbracoFormsManagementAPI,
@@ -24,7 +25,6 @@ import {
   putFormByIdParams,
   putFormByIdBody,
 } from "../../../api/generated/umbracoFormsManagementApi.zod.js";
-import { withBodyDecorators } from "../../shared/body-text.js";
 import { withFormDesignDefaults } from "../shared/build-form-design.js";
 import { makeOptional } from "../shared/optional-shape.js";
 import { relaxedPagesSchema } from "../shared/form-pages-schema.js";
@@ -72,4 +72,4 @@ const UpdateFormTool: ToolDefinition<typeof inputSchema> = {
   },
 };
 
-export default withBodyDecorators(UpdateFormTool);
+export default withStandardDecorators(UpdateFormTool);
