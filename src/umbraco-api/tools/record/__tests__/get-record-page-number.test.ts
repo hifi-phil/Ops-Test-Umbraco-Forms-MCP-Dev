@@ -88,7 +88,9 @@ describe("get-record-page-number", () => {
         await RecordEntryHelper.createEntry(seededFormId, fieldId, value);
       }
       const entries = await RecordEntryHelper.getEntries(seededFormId);
-      const recordId = entries[entries.length - 1].uniqueId;
+      // The middle record is position 2 under either sort direction, so a correct server
+      // gives 2 at pageSize 1 and 1 at pageSize 50.
+      const recordId = entries[Math.floor(entries.length / 2)].uniqueId;
       const context = createMockRequestHandlerExtra();
       const call = (pageSize: number) =>
         getRecordPageNumberTool.handler(
