@@ -24,7 +24,7 @@ const outputSchema = getFormExportResponse;
 const ExportFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "export-form",
   description:
-    "Exports a form definition. Pass the form's own ID as `guid` (the same ID the backoffice export action uses). Returns the form definition the backoffice offers as a download, which can be saved and later imported.",
+    "Exports a form definition. Pass the form's own ID as `guid` (the same ID the backoffice export action uses). Returns the form definition the backoffice export offers as a download.",
   inputSchema,
   outputSchema,
   slices: ["export"],
