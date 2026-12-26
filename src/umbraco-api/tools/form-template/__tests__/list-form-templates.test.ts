@@ -19,6 +19,15 @@ describe("list-form-templates", () => {
     const data = validateToolResponse(listFormTemplatesTool, result);
     expect(data.items.map((item) => item.alias)).toContain("contactform");
 
-    expect(createSnapshotResult(result)).toMatchSnapshot();
+    // Forms enumerates the template directory unsorted; sort so the snapshot
+    // doesn't depend on the file system.
+    const sorted = {
+      ...result,
+      structuredContent: {
+        ...data,
+        items: [...data.items].sort((a, b) => a.alias.localeCompare(b.alias)),
+      },
+    };
+    expect(createSnapshotResult(sorted)).toMatchSnapshot();
   });
 });
