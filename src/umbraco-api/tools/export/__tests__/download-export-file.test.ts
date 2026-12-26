@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
@@ -67,5 +68,16 @@ describe("download-export-file", () => {
     );
 
     expect(result.isError).toBe(true);
+    const error = JSON.parse((result.content[0] as { text: string }).text);
+    expect(error.status).toBe(404);
+    expect(error.title).toBe("Export not found");
+    expect(error.detail).toContain("No export could be found for this form");
+    expect(error.detail).toContain("generate-form-export");
+  });
+
+  it("should reject input without a fileName or formId", () => {
+    const schema = z.object(downloadExportFileTool.inputSchema);
+    expect(schema.safeParse({ formId }).success).toBe(false);
+    expect(schema.safeParse({ fileName: "x.csv" }).success).toBe(false);
   });
 });
