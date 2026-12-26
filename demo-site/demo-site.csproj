@@ -48,4 +48,23 @@
     <RazorCompileOnPublish>false</RazorCompileOnPublish>
   </PropertyGroup>
 
+  <!--
+    Umbraco Forms reads its form templates (contactform, commentform) from
+    ~/App_Plugins/UmbracoForms/Data/Templates under the web root, as files on disk.
+    The Umbraco.Forms.StaticAssets package ships them as static web assets under
+    lowercase data/templates, which are only copied to disk on publish (and are
+    never found on a case-sensitive file system). Without this copy,
+    GET /form-template returns an empty list on a built-and-run site.
+  -->
+  <PropertyGroup>
+    <!-- Keep the copy out of the site's own static web assets: it would clash with the package's data/templates assets. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/App_Plugins/UmbracoForms/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <Target Name="CopyFormsTemplates" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <FormsTemplateFiles Include="$(NuGetPackageRoot)umbraco.forms.staticassets/*/staticwebassets/data/templates/*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FormsTemplateFiles)" DestinationFolder="$(MSBuildProjectDirectory)/wwwroot/App_Plugins/UmbracoForms/Data/Templates" SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>
