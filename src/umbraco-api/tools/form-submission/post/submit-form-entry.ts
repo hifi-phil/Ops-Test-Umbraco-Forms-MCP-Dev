@@ -3,9 +3,9 @@ import {
   createToolResult,
   ToolDefinition,
   HttpResponse,
+  withStandardDecorators,
 } from "@umbraco-cms/mcp-server-sdk";
 import { getUmbracoFormsDeliveryAPI } from "../../../api/generated/umbracoFormsDeliveryApi.js";
-import { withBodyDecorators } from "../../shared/body-text.js";
 import { createDeliveryErrorResult } from "../shared/delivery-error.js";
 
 const inputSchema = {
@@ -57,4 +57,4 @@ const SubmitFormEntryTool = {
   },
 } satisfies ToolDefinition<typeof inputSchema, typeof outputSchema>;
 
-export default withBodyDecorators(SubmitFormEntryTool);
+export default withStandardDecorators(SubmitFormEntryTool);
