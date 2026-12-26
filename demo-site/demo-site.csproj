@@ -63,12 +63,12 @@
   <!--
     Umbraco.Forms.StaticAssets is a transitive dependency of Umbraco.Forms and is released in step with it (restore
     resolves StaticAssets x.y.z for Umbraco.Forms x.y.z), so the version dir is taken from the central Umbraco.Forms
-    PackageVersion. Globbing * would match every version in a developer's NuGet cache and copy them all.
+    PackageVersion, which must be an exact version (a floating one such as 19.0.* has no matching folder). Globbing * would match every version in a developer's NuGet cache and copy them all.
   -->
   <Target Name="CopyFormsTemplates" BeforeTargets="BeforeBuild">
     <PropertyGroup>
       <FormsStaticAssetsVersion>@(PackageVersion->WithMetadataValue('Identity', 'Umbraco.Forms')->'%(Version)')</FormsStaticAssetsVersion>
-      <FormsStaticAssetsDir>$(NuGetPackageRoot)umbraco.forms.staticassets/$(FormsStaticAssetsVersion.ToLowerInvariant())/staticwebassets/data/templates/</FormsStaticAssetsDir>
+      <FormsStaticAssetsDir>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))umbraco.forms.staticassets/$(FormsStaticAssetsVersion.ToLowerInvariant())/staticwebassets/data/templates/</FormsStaticAssetsDir>
     </PropertyGroup>
     <ItemGroup>
       <FormsTemplateFiles Include="$(FormsStaticAssetsDir)*.json" />
