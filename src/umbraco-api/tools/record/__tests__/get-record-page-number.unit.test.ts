@@ -34,6 +34,28 @@ describe("get-record-page-number (stubbed client)", () => {
     expect(getFormByFormIdRecordPageNumber.mock.calls[0][1]).toMatchObject({ take: 25 });
   });
 
+  it("sends take 50 when no pageSize is given", async () => {
+    getFormByFormIdRecordPageNumber.mockResolvedValue({ status: 200, data: 1 });
+    await tool.handler(args(), {} as never);
+    expect(getFormByFormIdRecordPageNumber.mock.calls[0][1]).toMatchObject({ take: 50 });
+  });
+
+  it("sends sortBy created when none is given, and keeps an explicit one", async () => {
+    getFormByFormIdRecordPageNumber.mockResolvedValue({ status: 200, data: 1 });
+    await tool.handler(args(), {} as never);
+    expect(getFormByFormIdRecordPageNumber.mock.calls[0][1]).toMatchObject({ sortBy: "created" });
+    await tool.handler({ ...(args() as object), sortBy: "updated" } as never, {} as never);
+    expect(getFormByFormIdRecordPageNumber.mock.calls[1][1]).toMatchObject({ sortBy: "updated" });
+  });
+
+  it("reports no page number when the server answers 0 for an unknown record", async () => {
+    getFormByFormIdRecordPageNumber.mockResolvedValue({ status: 200, data: 0 });
+    const result = await tool.handler(args(), {} as never);
+    expect(result.isError).toBeFalsy();
+    const body = JSON.parse((result.content[0] as { text: string }).text);
+    expect(body).not.toHaveProperty("pageNumber");
+  });
+
   it("returns an error carrying the status and body for a non-2xx response", async () => {
     getFormByFormIdRecordPageNumber.mockResolvedValue({ status: 500, data: { title: "boom" } });
     const result = await tool.handler(args(), {} as never);

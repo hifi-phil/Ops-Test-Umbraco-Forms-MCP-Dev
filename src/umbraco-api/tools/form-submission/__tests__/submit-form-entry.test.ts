@@ -36,10 +36,7 @@ describe("submit-form-entry", () => {
     expect(FormTestHelper.normalizeIds(result)).toMatchSnapshot();
   });
 
-  // Regression: the tool used to carry `withStandardDecorators`, whose
-  // URL-oriented sanitiser rejects `?` and `&` in every string. Entry values are
-  // a JSON body of human-written prose, so an ordinary answer containing a
-  // question mark was impossible to submit. See tools/shared/body-text.ts.
+  // Entry values are human-written prose, so `?` and `&` must be accepted.
   it("should submit a value containing query-parameter characters", async () => {
     const context = createMockRequestHandlerExtra();
     builder = await new FormSubmissionBuilder().withName(TEST_NAME).create();
