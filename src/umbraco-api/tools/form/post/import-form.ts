@@ -1,7 +1,7 @@
 /**
  * Import Form Tool
  *
- * Creates a new form from a previously uploaded form export file.
+ * Creates a new form from a form export file uploaded as a CMS temporary file.
  */
 
 import { z } from "zod";
@@ -29,7 +29,7 @@ const outputSchema = z.object({
 const ImportFormTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "import-form",
   description:
-    "Creates a new form by importing a previously uploaded form export file. Requires the fileKey of an already-uploaded .uform export file (uploading the file itself is not part of this API) — this tool cannot import a form design object directly, use create-form for that. Optionally places the imported form in a folder via folderId. Returns the new form's ID.",
+    "Creates a new form by importing a form export file. Requires a fileKey: upload the .uform file as a CMS temporary file first (POST /umbraco/management/api/v1/temporary-file, multipart body with an Id GUID and the File), then pass that Id as fileKey. This tool cannot import a form design object directly, use create-form for that. Optionally places the imported form in a folder via folderId. Returns the new form's ID.",
   inputSchema,
   outputSchema,
   slices: ["import"],
