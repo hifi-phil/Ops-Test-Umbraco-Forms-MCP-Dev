@@ -38,7 +38,8 @@ const GetFormAuditLogTool: ToolDefinition<typeof inputSchema, typeof outputSchem
   description:
     "Lists the audit log of a form: each entry's backoffice user key (user.id), timestamp and action (logType - e.g. New, Save, Move, " +
     "Copy, Delete, RollBack), with an optional comment. Use it to find out who changed a form and when. Newest " +
-    "first unless orderDirection is Ascending; filter with sinceDate.",
+    "first unless orderDirection is Ascending; filter with sinceDate. Paged with a cursor, 100 entries per page: pass the " +
+    "previous response's nextCursor to get the next page; omit it for the first page.",
   inputSchema,
   outputSchema,
   slices: ["list"],
