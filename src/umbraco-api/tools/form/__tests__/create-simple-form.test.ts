@@ -189,4 +189,61 @@ describe("create-simple-form", () => {
 
     expect(result.isError).toBe(true);
   });
+
+  describe("free text", () => {
+    it("should accept question marks, ampersands, percent-encoding and relative links", async () => {
+      const context = createMockRequestHandlerExtra();
+
+      const result = await createSimpleFormTool.handler(
+        {
+          name: TEST_NAME,
+          messageOnSubmit: "Thanks & goodbye!",
+          fields: [
+            { label: "What is your name?", type: "text", required: true },
+            {
+              label: "Amount",
+              type: "number",
+              pattern: "^[0-9]+([.,][0-9]{1,2})?$",
+              invalidErrorMessage: "Use at most two decimals",
+            },
+            {
+              label: "Terms",
+              type: "richText",
+              bodyText:
+                '<a href="/terms%20and%20conditions">Terms</a> <a href="../x">Back</a>',
+            },
+          ],
+        } as never,
+        context,
+      );
+
+      expect(result.isError).toBeFalsy();
+
+      const found = await FormTestHelper.findByName(TEST_NAME);
+      expect(found).toBeDefined();
+      const design = await fetchDesign(found!.id);
+      const fields = fieldsOf(design);
+
+      expect(fields.map((field) => field.caption)).toContain("What is your name?");
+      expect(fields.map((field) => field.regex)).toContain(
+        "^[0-9]+([.,][0-9]{1,2})?$",
+      );
+      expect(design.messageOnSubmit).toBe("Thanks & goodbye!");
+    });
+
+    it("should still reject control characters", async () => {
+      const context = createMockRequestHandlerExtra();
+
+      const result = await createSimpleFormTool.handler(
+        {
+          name: TEST_NAME,
+          // \x07 (bell) - never legitimate in a label.
+          fields: [{ label: `Bad${String.fromCharCode(7)}Label`, type: "text" }],
+        } as never,
+        context,
+      );
+
+      expect(result.isError).toBe(true);
+    });
+  });
 });

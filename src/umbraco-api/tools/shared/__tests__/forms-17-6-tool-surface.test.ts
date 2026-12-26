@@ -1,5 +1,6 @@
 /**
- * The tool surface around the endpoints and parameters Forms 17.6 / 18.2 added.
+ * The tool surface around the endpoints and parameters added partway through each Forms major
+ * (every feature in FORMS_FEATURE_MIN_VERSIONS).
  *
  * Each tool for a mid-line endpoint must be wrapped in withFormsFeature with
  * the right feature, so older releases get a message naming the version they
@@ -35,12 +36,36 @@ const GATED_TOOLS: Record<string, FormsFeature> = {
   "form/get/get-form-audit-log.ts": "formAuditLog",
   "record/post/create-record.ts": "recordWrite",
   "record/delete/delete-record.ts": "recordWrite",
+  "form/get/list-forms.ts": "formCollection",
+  "form/get/search-forms.ts": "formSearch",
+  "form/get/get-forms-are-referenced.ts": "formReferences",
+  "form/get/get-form-referenced-by.ts": "formReferences",
+  "form/get/get-form-referenced-descendants.ts": "formReferences",
+  "form/get/get-form-tree-ancestors.ts": "treeAncestors",
+  "data-source/get/get-data-source-ancestors.ts": "treeAncestors",
+  "prevalue-source/get/get-prevalue-source-ancestors.ts": "treeAncestors",
+  "prevalue-source/get/get-prevalue-source-text-file.ts": "prevalueSourceTextFile",
+  "member/get/get-member-form-summaries.ts": "memberForms",
+  "member/get/get-member-linkable-properties.ts": "memberForms",
+  "analytics/post/query-analytics-origins-overview.ts": "analytics",
+  "analytics/post/query-analytics-origins.ts": "analytics",
+  "analytics/post/query-analytics-overview.ts": "analytics",
+  "analytics/post/query-analytics-submissions-hourly.ts": "analytics",
+  "analytics/post/query-analytics-submissions.ts": "analytics",
+  "analytics/post/query-analytics-workflows.ts": "analytics",
 };
 
 describe("Forms 17.6 / 18.2 tool surface", () => {
   it.each(Object.entries(GATED_TOOLS))("%s is gated on %s", (file, feature) => {
     const source = readFileSync(path.join(TOOLS_DIR, file), "utf8");
-    expect(source).toContain(`withFormsFeature("${feature}",`);
+    // The feature string may sit on the line after `withFormsFeature(`.
+    expect(source).toMatch(new RegExp(`withFormsFeature\\(\\s*"${feature}"\\s*,`));
+  });
+
+  it("uses every FORMS_FEATURE_MIN_VERSIONS key on at least one tool", () => {
+    const used = new Set<string>(Object.values(GATED_TOOLS));
+    const unused = Object.keys(FORMS_FEATURE_MIN_VERSIONS).filter((feature) => !used.has(feature));
+    expect(unused).toEqual([]);
   });
 
   it("gates the new features at 17.6.0 and 18.2.0 (and 19.0.0 on the 19 line)", () => {

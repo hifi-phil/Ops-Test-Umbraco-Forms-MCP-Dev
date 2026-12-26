@@ -19,6 +19,7 @@ import {
   type HttpResponse,
   type ProblemDetails,
   toProblemDetails,
+  withStandardDecorators,
 } from "@umbraco-cms/mcp-server-sdk";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -26,7 +27,6 @@ import type {
   getUmbracoFormsManagementAPI,
   FormDesign,
 } from "../../../api/generated/umbracoFormsManagementApi.js";
-import { withBodyDecorators } from "../../shared/body-text.js";
 import {
   buildField,
   explicitAliases,
@@ -166,4 +166,4 @@ const AddFormFieldsTool = {
   },
 } satisfies ToolDefinition<typeof inputSchema>;
 
-export default withBodyDecorators(AddFormFieldsTool);
+export default withStandardDecorators(AddFormFieldsTool);
