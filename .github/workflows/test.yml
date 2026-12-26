@@ -206,6 +206,50 @@ jobs:
           path: ~/.nuget/packages
           key: ${{ steps.nuget-cache.outputs.cache-primary-key }}
 
+  # Report-only Jev triage of the PR's diff hunks (umbraco-mcp-ops #522). Sends hunks
+  # to TypeSafe, so only on a public repo and only for branches of this repo. Separate job,
+  # not in the Test Suite gate's needs: its result never blocks or slows the build.
+  jev-triage:
+    name: jev triage (shadow)
+    if: github.event_name == 'pull_request' && !github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Checkout triage script
+        uses: actions/checkout@v4
+        with:
+          repository: hifi-phil/umbraco-mcp-ops
+          ref: v2.5.2
+          path: .jev-triage-src
+          sparse-checkout: scripts/jev-triage
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Jev triage
+        continue-on-error: true
+        env:
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # base.sha is the base when the PR was opened; HEAD is its merge with today's base.
+          if [ -n "$BASE" ]; then BASE=$(git rev-parse HEAD^1); fi
+          node .jev-triage-src/scripts/jev-triage/shadow.mjs "$BASE" HEAD --title "$TITLE" --json jev-triage.json | tee out.txt || echo "jev triage: failed, ignored (shadow)"
+          grep -E '^jev (triage|route|prose):' out.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload triage result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jev-triage
+          path: jev-triage.json
+          if-no-files-found: ignore
+
   # The branch ruleset requires a check named "Test Suite". It used to be the
   # single test job; now it is this gate, which fails unless every job above
   # succeeded.
