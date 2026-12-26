@@ -3,7 +3,7 @@
  *
  * This file is loaded by Jest's setupFilesAfterEnv configuration.
  * MSW is only started when USE_MOCK_API=true — this enables mock API
- * interception for unit tests without a real Umbraco instance.
+ * interception, so the jest suite can run without a real Umbraco instance.
  *
  * No npm script sets USE_MOCK_API in this repo: it is off by default, so tests
  * hit the real Umbraco API. Set USE_MOCK_API=true yourself to use the mocks.

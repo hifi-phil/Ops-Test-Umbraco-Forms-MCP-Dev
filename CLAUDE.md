@@ -128,7 +128,7 @@ npm run generate       # Generate API client from OpenAPI spec (Orval)
 npm run inspect        # Run MCP inspector
 npm run test           # Jest suite: integration tests need the demo site running; with USE_MOCK_API=true they use MSW mocks
 npm run test:evals     # LLM eval tests (requires Claude Code subscription or ANTHROPIC_API_KEY)
-npm run test:all       # Both unit and eval tests
+npm run test:all       # Jest suite (as `npm run test`) plus the eval tests
 ```
 
 **Single test:** `npm test -- src/path/__tests__/file.test.ts` (the path is a regex matched against the full file path; `npm run test:one -- <path>` also works and adds `--forceExit`).
