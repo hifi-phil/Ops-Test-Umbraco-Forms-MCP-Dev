@@ -9,16 +9,15 @@ import listFormTemplatesTool from "../get/list-form-templates.js";
 describe("list-form-templates", () => {
   setupTestEnvironment();
 
-  // Note: this connected Umbraco Forms instance has no seeded form templates,
-  // so this asserts the well-formed (empty) items array rather than a
-  // non-empty list. Adjust to assert items.length > 0 if templates are seeded.
+  // The demo site copies the Forms template files to disk at build
+  // (CopyFormsTemplates in demo-site.csproj), where Forms reads them from.
   it("should list form templates", async () => {
     const context = createMockRequestHandlerExtra();
 
     const result = await listFormTemplatesTool.handler({}, context);
 
     const data = validateToolResponse(listFormTemplatesTool, result);
-    expect(Array.isArray(data.items)).toBe(true);
+    expect(data.items.map((item) => item.alias)).toContain("contactform");
 
     expect(createSnapshotResult(result)).toMatchSnapshot();
   });

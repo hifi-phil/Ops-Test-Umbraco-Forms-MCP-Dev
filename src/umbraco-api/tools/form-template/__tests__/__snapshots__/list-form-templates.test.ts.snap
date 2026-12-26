@@ -4,7 +4,22 @@ exports[`list-form-templates should list form templates 1`] = `
 {
   "content": [],
   "structuredContent": {
-    "items": [],
+    "items": [
+      {
+        "alias": "contactform",
+        "description": "Name, Email, Message",
+        "entityType": "form-template",
+        "name": "Contact form",
+        "unique": "contactform",
+      },
+      {
+        "alias": "commentform",
+        "description": "Name, Email, Comment",
+        "entityType": "form-template",
+        "name": "Comment form",
+        "unique": "commentform",
+      },
+    ],
   },
 }
 `;
