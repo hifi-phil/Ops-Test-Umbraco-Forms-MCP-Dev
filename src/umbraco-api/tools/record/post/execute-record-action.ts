@@ -43,6 +43,9 @@ const ExecuteRecordActionTool = {
     "Always ask the user first, for every action including approve and reject, and pass " +
     "confirm: true only after they agree. Check the action's needsConfirm and confirmMessage " +
     "from get-record-set-actions and show the user the confirmMessage. " +
+    "The endpoint does not check that the record keys exist: unknown keys are skipped and " +
+    "the call still succeeds, so confirm the records exist (for example with the record " +
+    "tools) before reporting the action as done. " +
     "Not idempotent — running " +
     "the same action twice re-applies it and may error if the records are no longer in a " +
     "valid state for it.",
