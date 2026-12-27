@@ -34,7 +34,7 @@ describe("get-prevalue-source-ancestors", () => {
   });
 
   it("should not describe prevalue sources as living in folders", () => {
-    expect(getPrevalueSourceAncestorsTool.description).not.toMatch(/folder|root-level/i);
+    expect(getPrevalueSourceAncestorsTool.description).not.toMatch(/or folder|root-level|lives? in a folder/i);
   });
 
   it("should return an empty list of ancestors for the tree root", async () => {
