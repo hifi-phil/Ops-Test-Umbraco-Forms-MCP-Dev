@@ -23,7 +23,7 @@ const inputSchema = {
   descendantId: z
     .uuid()
     .optional()
-    .describe("ID of the prevalue source or folder to get ancestors for. Omit to get the ancestors of the tree root (an empty list)."),
+    .describe("ID of the prevalue source to get ancestors for. Omit to get the ancestors of the tree root (an empty list)."),
 };
 
 const outputSchema = z.object({ items: z.array(getTreePrevalueSourceAncestorsResponseItem) });
