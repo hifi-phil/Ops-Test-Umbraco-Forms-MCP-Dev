@@ -49,12 +49,26 @@ type FieldSetNode = {
 };
 type PageNode = { id: string; fieldSets: FieldSetNode[] };
 
+/**
+ * The shared field schema's `group` text suits building a whole design, where an omitted group
+ * makes an ungrouped fieldset. When appending, a field without a group goes into the page's
+ * last fieldset, so this tool says that instead.
+ */
+const appendFieldSchema = simpleFieldSchema.extend({
+  group: z
+    .string()
+    .optional()
+    .describe(
+      "Fieldset caption to group this field under; the fieldset is created if it does not exist. Omit and the field goes into the last fieldset of the page (which may have a caption), not a new ungrouped one.",
+    ),
+});
+
 const inputSchema = {
   formId: z
     .uuid()
     .describe("The id of the form to add fields to. Use list-forms or search-forms to find it."),
   fields: z
-    .array(simpleFieldSchema)
+    .array(appendFieldSchema)
     .min(1)
     .describe(
       "Fields to append, in the same compact shape create-simple-form accepts. A field's optional 'group' targets the fieldset with that caption, which is created if it does not exist.",
