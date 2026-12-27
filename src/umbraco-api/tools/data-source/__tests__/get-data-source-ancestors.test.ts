@@ -26,6 +26,9 @@ describe("get-data-source-ancestors", () => {
       context,
     );
 
+    const items = (result.structuredContent as { items: { id: string }[] }).items;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items[items.length - 1].id).toBe(builder.getId());
     expect(createSnapshotResult(result, builder.getId())).toMatchSnapshot();
   });
 
