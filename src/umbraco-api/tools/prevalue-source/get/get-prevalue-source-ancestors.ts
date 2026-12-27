@@ -2,8 +2,8 @@
  * Get Prevalue Source Ancestors Tool
  *
  * Returns the chain from the root of the prevalue source tree down to,
- * and including, the given prevalue source or folder. The last item is
- * the given item itself. Use this to build breadcrumbs.
+ * and including, the given prevalue source. Prevalue sources aren't in
+ * folders, so the list holds the source itself. Use this to build breadcrumbs.
  */
 
 import {
@@ -32,8 +32,8 @@ const getPrevalueSourceAncestorsTool: ToolDefinition<typeof inputSchema, typeof 
   name: "get-prevalue-source-ancestors",
   description:
     "Gets the chain from the root of the prevalue source tree down to the given prevalue " +
-    "source or folder. The list ends with the item itself, so a root-level source returns " +
-    "just itself. Use this for breadcrumbs. Use get-prevalue-source-tree-root to browse the " +
+    "source. Prevalue sources aren't in folders, so the list holds the prevalue source " +
+    "itself. Use this for breadcrumbs. Use get-prevalue-source-tree-root to browse the " +
     "tree itself.",
   inputSchema,
   outputSchema,
