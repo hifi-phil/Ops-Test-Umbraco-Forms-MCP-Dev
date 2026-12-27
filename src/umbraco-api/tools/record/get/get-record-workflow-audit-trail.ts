@@ -37,10 +37,10 @@ const GetRecordWorkflowAuditTrailTool = {
   name: "get-record-workflow-audit-trail",
   description:
     "Gets the workflow execution history for a single form record: which workflows ran " +
-    "against it (name, workflowId), when they executed, at what stage, and their result " +
+    "against it (name, workflowKey), when they executed, at what stage, and their result " +
     "(e.g. success or error). Use this to diagnose whether a record's workflows (email " +
-    "notifications, integrations, etc.) ran correctly, and to find the workflowId needed " +
-    "for retry-record-workflow on a failed workflow.",
+    "notifications, integrations, etc.) ran correctly, and to find the workflowKey of a " +
+    "failed run, which is the value retry-record-workflow takes (as its workflowId input).",
   inputSchema,
   outputSchema,
   slices: ["read", "workflow"],
