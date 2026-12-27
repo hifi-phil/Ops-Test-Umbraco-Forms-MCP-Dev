@@ -1,7 +1,7 @@
 /**
  * Get Form Scaffold By Template Tool
  *
- * Returns a ready-to-edit form design pre-populated from a named form
+ * Returns a ready-to-edit form design pre-populated from a form
  * template alias (e.g. "contactform"), with all required IDs already generated.
  */
 
@@ -26,7 +26,7 @@ type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
 const inputSchema = {
   template: getFormScaffoldByTemplateParams.shape.template.describe(
-    "The form template's alias, as returned by list-form-templates (e.g. 'contactform'). Not the display name.",
+    "The form template's alias, as returned by list-form-templates (e.g. 'contactform').",
   ),
 };
 
@@ -43,7 +43,7 @@ const inputSchema = {
 const GetFormScaffoldByTemplateTool: ToolDefinition<typeof inputSchema> = {
   name: "get-form-scaffold-by-template",
   description:
-    "Gets a form design pre-populated from a form template, identified by its alias (e.g. 'contactform') — pass an alias returned by list-form-templates; display names such as 'Contact form' are not accepted. Edit the returned design and pass it to create-form to save it. For a form you are designing yourself rather than starting from a template, create-simple-form is quicker: it takes just a name and a list of fields. Use get-form-scaffold for a blank design with no template.",
+    "Gets a form design pre-populated from a form template, identified by its alias (e.g. 'contactform') — pass an alias as returned by list-form-templates. Edit the returned design and pass it to create-form to save it. For a form you are designing yourself rather than starting from a template, create-simple-form is quicker: it takes just a name and a list of fields. Use get-form-scaffold for a blank design with no template.",
   inputSchema,
   slices: ["read"],
   annotations: {
