@@ -1,8 +1,8 @@
 /**
  * List Workflow Types Tool
  *
- * Lists all workflow types available in Umbraco Forms (e.g. Send Email, Send to URL,
- * Add to Umbraco Members group) together with their settings and configuration status.
+ * Lists all workflow types available in Umbraco Forms (e.g. Send email, Send form to URL,
+ * Slack) together with their settings and configuration status.
  */
 
 import {
@@ -22,8 +22,8 @@ const outputSchema = z.object({ items: getWorkflowTypeResponse });
 const ListWorkflowTypesTool = {
   name: "list-workflow-types",
   description:
-    "Lists every workflow type available in Umbraco Forms (built-in ones like Send Email, " +
-    "Send to URL, or Add to Umbraco Members Group, plus any installed via packages), " +
+    "Lists every workflow type available in Umbraco Forms (built-in ones like Send email, " +
+    "Send form to URL, or Slack, plus any installed via packages), " +
     "including each one's id, alias, name, description, icon, group, configurable settings, " +
     "and whether it is currently configured (isConfigured) with any configuration errors. " +
     "Workflow types are fixed system/package definitions — they are not created or edited by " +

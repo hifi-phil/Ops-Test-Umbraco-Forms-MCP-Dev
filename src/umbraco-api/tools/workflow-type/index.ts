@@ -2,8 +2,8 @@
  * Workflow Type Tool Collection
  *
  * Read-only reference/lookup tools for Umbraco Forms workflow types. Workflow types
- * are fixed system/package definitions (e.g. Send Email, Send to URL, Add to Umbraco
- * Members Group) — they are not created or edited by users.
+ * are fixed system/package definitions (e.g. Send email, Send form to URL, Slack) —
+ * they are not created or edited by users.
  */
 
 import { ToolCollectionExport } from "@umbraco-cms/mcp-server-sdk";
