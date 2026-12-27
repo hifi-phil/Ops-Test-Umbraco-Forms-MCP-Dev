@@ -18,4 +18,9 @@ describe("paginated tool descriptions", () => {
   it.each(paginated.map((t) => [t.name, t.description]))("%s does not mention skip/take", (_name, description) => {
     expect(description).not.toMatch(/\b(skip|take)\b/i);
   });
+
+  // Without this the model gets one page and has no way to know there are more.
+  it.each(paginated.map((t) => [t.name, t.description]))("%s tells the model to page with nextCursor", (_name, description) => {
+    expect(description).toContain("nextCursor");
+  });
 });
