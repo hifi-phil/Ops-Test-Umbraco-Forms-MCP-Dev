@@ -26,7 +26,7 @@ const ListDataSourcesTool = {
   name: "list-data-sources",
   description:
     "Lists Umbraco Forms data sources (connections used to feed forms with external " +
-    "data, such as SQL queries, Umbraco members, or XML files), with the total count " +
+    "data; SQL Database is the built-in type and packages can register others), with the total count " +
     "and paging via skip/take. Use this to discover existing data source ids before " +
     "reading, updating, or deleting a specific one with get-data-source.",
   inputSchema,
