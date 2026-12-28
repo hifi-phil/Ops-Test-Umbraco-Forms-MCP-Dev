@@ -79,8 +79,9 @@ const createPrevalueSourceTool: ToolDefinition<typeof inputSchema, typeof output
   handler: async ({ name, fieldPreValueSourceTypeId, settings, cachePrevaluesFor }) => {
     const client = getApiClient<ApiClient>();
 
-    // Fetch a fresh scaffold to get server-generated defaults (id, unique,
-    // audit fields, default cache duration) so the LLM never has to invent them.
+    // Fetch a fresh scaffold to get server-side defaults (audit fields, default
+    // cache duration) so the LLM never has to invent them. The scaffold's id and
+    // unique are the empty GUID, so the new ID is read from the Location header.
     const scaffoldResponse = (await client.getPrevalueSourceScaffold(
       CAPTURE_RAW_HTTP_RESPONSE,
     )) as HttpResponse<FieldPreValueSource>;
@@ -109,7 +110,15 @@ const createPrevalueSourceTool: ToolDefinition<typeof inputSchema, typeof output
     }
 
     const location = response.headers?.Location || response.headers?.location;
-    const id = location?.split("/").pop() ?? payload.id;
+    const id = location?.split("/").pop();
+
+    if (!id) {
+      throw new UmbracoApiError({
+        status: response.status,
+        detail:
+          "Prevalue source was created but no Location header was returned to identify it.",
+      });
+    }
 
     return createToolResult({ success: true, id });
   },

@@ -126,7 +126,13 @@ export class PrevalueSourceBuilder {
     }
 
     const location = response.headers?.Location || response.headers?.location;
-    this.createdId = location?.split("/").pop() ?? payload.id;
+    const newId = location?.split("/").pop();
+    if (!newId) {
+      throw new Error(
+        "Prevalue source was created but no Location header was returned to identify it.",
+      );
+    }
+    this.createdId = newId;
 
     return this;
   }
