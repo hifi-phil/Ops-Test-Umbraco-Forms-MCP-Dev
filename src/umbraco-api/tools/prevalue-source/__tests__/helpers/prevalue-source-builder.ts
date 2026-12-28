@@ -94,7 +94,7 @@ export class PrevalueSourceBuilder {
 
     this.createdTypeId = providerType.id;
 
-    // Fetch a fresh scaffold for server-generated defaults (id, audit fields, cache duration).
+    // Fetch a fresh scaffold for server-side defaults (audit fields, cache duration; its id is the empty GUID).
     const scaffoldResponse = (await client.getPrevalueSourceScaffold(
       CAPTURE_RAW_HTTP_RESPONSE,
     )) as HttpResponse<FieldPreValueSource>;
