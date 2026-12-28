@@ -16,6 +16,12 @@ describe("get-form-scaffold-by-template", () => {
     expect(fields.length).toBeGreaterThanOrEqual(1);
   });
 
+  it("documents the template parameter as an alias from list-form-templates", () => {
+    expect(getFormScaffoldByTemplateTool.inputSchema!.template.description).toMatch(/alias/i);
+    expect(getFormScaffoldByTemplateTool.description).toMatch(/alias/i);
+    expect(getFormScaffoldByTemplateTool.description).not.toMatch(/Contact us|Newsletter signup/);
+  });
+
   it("should return an error for a non-existent template name", async () => {
     const context = createMockRequestHandlerExtra();
 
