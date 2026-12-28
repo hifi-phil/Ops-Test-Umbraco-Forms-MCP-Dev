@@ -1,7 +1,7 @@
 /**
  * Get Record Set Actions Tool
  *
- * Lists the bulk actions (e.g. approve, reject, delete) available to run
+ * Lists the bulk actions (e.g. approve, reject; packages can add others) available to run
  * against a set of form records via execute-record-action.
  */
 
@@ -25,7 +25,8 @@ const GetRecordSetActionsTool = {
   name: "get-record-set-actions",
   description:
     "Lists the record-set actions available in this Umbraco instance (e.g. approve, " +
-    "reject, delete) that can be run against a set of form records. Each action includes " +
+    "reject; packages can add others) that can be run against a set of form records. To delete " +
+    "entries use delete-record instead. Each action includes " +
     "its id (for execute-record-action), whether it needs user confirmation " +
     "(needsConfirm/confirmMessage), and whether it's available for already-approved " +
     "records. Call this first to discover valid actionId values before calling " +
