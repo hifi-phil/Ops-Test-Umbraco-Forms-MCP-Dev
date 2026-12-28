@@ -318,8 +318,9 @@ This also re-stamps `src/config/umbraco-target.generated.ts` from your connected
 
 ## CI
 
-- `.github/workflows/test.yml` spins up SQL Server + a real Umbraco instance and runs the integration suite per tool collection on every push/PR to `dev`/`main`.
-- `.github/workflows/release-tag.yml` tags `v<version>` and creates a GitHub Release whenever `package.json`'s version changes on `main`.
+- `.github/workflows/test.yml` spins up SQL Server + a real Umbraco instance and runs the integration suite per tool collection. It runs on every push to `dev`/`main`, and on PRs to `dev`, `main`, `v*/dev` and `v*/main`.
+- `.github/workflows/release-tag.yml` tags `v<version>` and creates a GitHub Release whenever `package.json`'s version changes on `main`. It runs on push to `main`.
+- `.github/workflows/sync-main-to-dev.yml` merges `main` back into `dev` after a release, so `dev` picks up the version bump and any release-branch fixes. It runs on push to `main` and on manual dispatch.
 
 ## Deploying as a Hosted Worker
 
