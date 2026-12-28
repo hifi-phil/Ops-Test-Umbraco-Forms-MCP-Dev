@@ -16,13 +16,13 @@ import {
   type HttpResponse,
   type ProblemDetails,
   toProblemDetails,
+  withStandardDecorators,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import type {
   getUmbracoFormsManagementAPI,
   FormDesign,
 } from "../../../api/generated/umbracoFormsManagementApi.js";
-import { withBodyDecorators } from "../../shared/body-text.js";
 import {
   buildFormDesign,
   simpleFormShape,
@@ -69,4 +69,4 @@ const CreateSimpleFormTool: ToolDefinition<typeof inputSchema, typeof outputSche
   },
 };
 
-export default withBodyDecorators(CreateSimpleFormTool);
+export default withStandardDecorators(CreateSimpleFormTool);

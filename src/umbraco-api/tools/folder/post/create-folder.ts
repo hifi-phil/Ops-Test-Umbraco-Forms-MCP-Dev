@@ -1,8 +1,7 @@
 /**
  * Create Folder Tool
  *
- * Creates a new Umbraco Forms folder used to organise forms and data sources
- * in the Forms tree. Folders can be created at the root or nested under an
+ * Creates a new Umbraco Forms folder used to organise forms in the Forms tree. Folders can be created at the root or nested under an
  * existing parent folder.
  */
 
@@ -46,7 +45,7 @@ const CreateFolderTool: ToolDefinition<typeof inputSchema, typeof outputSchema> 
   name: "create-folder",
   description:
     "Creates a new Forms folder, optionally nested beneath an existing parent folder. " +
-    "Use this to organise forms and data sources into a tree structure. Omit parentId " +
+    "Use this to organise forms into a tree structure. Omit parentId " +
     "to create the folder at the root. Does not accept a folder ID from the caller — " +
     "one is generated automatically and returned in the response.",
   inputSchema,
