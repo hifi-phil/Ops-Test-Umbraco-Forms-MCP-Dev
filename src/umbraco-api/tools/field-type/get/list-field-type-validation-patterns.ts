@@ -2,7 +2,7 @@
  * List Field Type Validation Patterns Tool
  *
  * Lists the built-in regular-expression validation patterns (e.g. email, number,
- * postcode) that can be applied to Umbraco Forms fields which support regex
+ * URL) that can be applied to Umbraco Forms fields which support regex
  * validation.
  */
 
@@ -24,11 +24,12 @@ const ListFieldTypeValidationPatternsTool = {
   name: "list-field-type-validation-patterns",
   description:
     "Lists the built-in, predefined regular-expression validation patterns available in " +
-    "Umbraco Forms (each with a name, translation label key, and the regex pattern " +
-    "itself) — for example patterns for email addresses, numbers, or postcodes. These " +
-    "are fixed system patterns, not user-defined. Use this to find a valid pattern name " +
-    "to apply as the regex/validation setting on a form field that supports regex " +
-    "validation (supportsRegex on the field type).",
+    "Umbraco Forms (each with a translation labelKey and the regex pattern itself) — " +
+    "for example patterns for email addresses, numbers, or URLs. The name is empty, so " +
+    "identify a pattern by its labelKey (e.g. validation_validateAsEmail). These are " +
+    "fixed system patterns, not user-defined. To validate a form field with one, apply " +
+    "its pattern (the regex) as the regex/validation setting on a field that supports " +
+    "regex validation (supportsRegex on the field type).",
   inputSchema: {},
   outputSchema,
   slices: ["list"],

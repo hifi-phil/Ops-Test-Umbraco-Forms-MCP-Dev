@@ -21,6 +21,7 @@ import {
 } from "../../../api/generated/umbracoFormsManagementApi.zod.js";
 
 import type { z } from "zod";
+import { DEFAULT_PAGE_SIZE } from "../shared/default-page-size.js";
 
 type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
@@ -32,9 +33,6 @@ const inputSchema = {
   // bearing on counts or page numbers, so it is not offered.
   ...getFormByFormIdRecordQueryParams.omit({ IncludeAdditionalData: true }).shape,
 };
-
-// Page size when the SDK passes no take (it always does; mirrors the SDK default of 50).
-const DEFAULT_PAGE_SIZE = 50;
 
 const outputSchema = getFormByFormIdRecordResponse;
 

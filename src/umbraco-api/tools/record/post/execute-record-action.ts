@@ -1,7 +1,7 @@
 /**
  * Execute Record Action Tool
  *
- * Runs a bulk record-set action (e.g. approve, reject, delete) against one
+ * Runs a bulk record-set action (e.g. approve, reject; packages can add others) against one
  * or more submitted records for a form.
  */
 
@@ -22,8 +22,8 @@ const inputSchema = {
     "ID of the form the records belong to.",
   ),
   actionId: postFormByFormIdRecordActionsByActionIdExecuteParams.shape.actionId.describe(
-    "ID of the record-set action to run, from get-record-set-actions (e.g. approve, " +
-      "reject, or delete). Check that action's needsConfirm/confirmMessage before calling.",
+    "ID of the record-set action to run, from get-record-set-actions (e.g. approve " +
+      "or reject). Check that action's needsConfirm/confirmMessage before calling.",
   ),
   recordKeys: z
     .array(z.guid())
@@ -37,12 +37,16 @@ const inputSchema = {
 const ExecuteRecordActionTool = {
   name: "execute-record-action",
   description:
-    "Executes a record-set action (such as approve, reject, or delete — see " +
+    "Executes a record-set action (such as approve or reject; packages can add others — see " +
     "get-record-set-actions for the available actions and their IDs) against one or more " +
-    "existing records of a form. Some actions are destructive or irreversible (e.g. delete). " +
+    "existing records of a form. To delete entries use delete-record instead. Some actions may be " +
+    "destructive or irreversible. " +
     "Always ask the user first, for every action including approve and reject, and pass " +
     "confirm: true only after they agree. Check the action's needsConfirm and confirmMessage " +
     "from get-record-set-actions and show the user the confirmMessage. " +
+    "The endpoint does not check that the record keys exist: unknown keys are skipped and " +
+    "the call still succeeds, so confirm the records exist (for example with the record " +
+    "tools) before reporting the action as done. " +
     "Not idempotent — running " +
     "the same action twice re-applies it and may error if the records are no longer in a " +
     "valid state for it.",

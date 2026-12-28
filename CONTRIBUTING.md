@@ -285,6 +285,11 @@ npm test                      # full integration suite
 npm run test:changed          # only tests related to files changed vs dev/main
 npm run test:rerun-failures   # re-run only what failed last time (reads test-failures.log)
 npm run test:evals            # LLM-based acceptance tests (needs Claude Code subscription or ANTHROPIC_API_KEY)
+npm run test:one -- <path>    # Jest in-band on the given test path(s), e.g. src/umbraco-api/tools/form/__tests__/<file>.test.ts
+npm run test:all              # build, then every __tests__ suite, then the evals
+npm run test:e2e              # Playwright E2E against the hosted Worker (see "Deploying as a Hosted Worker"), not Umbraco directly; the demo site must still be running
+npm run lint                  # ESLint over the whole repo (CI fails on any lint error)
+npm run lint:fix              # ESLint with auto-fixes applied
 ```
 
 Tests use Jest with the MCP toolkit's testing helpers:
@@ -318,8 +323,9 @@ This also re-stamps `src/config/umbraco-target.generated.ts` from your connected
 
 ## CI
 
-- `.github/workflows/test.yml` spins up SQL Server + a real Umbraco instance and runs the integration suite per tool collection on every push/PR to `dev`/`main`.
-- `.github/workflows/release-tag.yml` tags `v<version>` and creates a GitHub Release whenever `package.json`'s version changes on `main`.
+- `.github/workflows/test.yml` spins up SQL Server + a real Umbraco instance and runs the integration suite per tool collection. It runs on every push to `dev`/`main`, and on PRs to `dev`, `main`, `v*/dev` and `v*/main`.
+- `.github/workflows/release-tag.yml` tags `v<version>` and creates a GitHub Release whenever `package.json`'s version changes on `main`. It runs on push to `main`.
+- `.github/workflows/sync-main-to-dev.yml` merges `main` back into `dev` after a release, so `dev` picks up the version bump and any release-branch fixes. It runs on push to `main` and on manual dispatch.
 
 ## Deploying as a Hosted Worker
 

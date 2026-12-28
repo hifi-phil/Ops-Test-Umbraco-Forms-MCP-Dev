@@ -231,6 +231,6 @@
 
 ## Notes
 
-- Counts and names are derived from the code: every non-test file under `src/umbraco-api/tools/<collection>/` (excluding `index.ts`, `shared/` helpers and `__tests__/`) that defines a `ToolDefinition` wrapped in `withStandardDecorators` or `withBodyDecorators`; the tool name is its `name` field.
+- Counts and names are derived from the code: every non-test file under `src/umbraco-api/tools/<collection>/` (excluding `index.ts`, `shared/` helpers and `__tests__/`) that defines a `ToolDefinition` wrapped in `withStandardDecorators`; the tool name is its `name` field.
 - `chained` and `umbraco-server` are not Forms Management collections; `form-submission` is the Delivery API pair (see README).
 - Endpoints deliberately left unimplemented are listed in `IGNORED_ENDPOINTS.md`.

@@ -64,4 +64,29 @@ describe("query-analytics-overview", () => {
       expect.arrayContaining(["entries", "retentionDaysSubmitted"]),
     );
   });
+
+  it("should return an isError result for a range over 1095 days without calling the API", async () => {
+    const context = createMockRequestHandlerExtra();
+
+    const result = await queryAnalyticsOverviewTool.handler(
+      {
+        formId: undefined,
+        filter: undefined,
+        startDate: "2020-01-01T00:00:00+00:00",
+        endDate: "2026-01-01T00:00:00+00:00",
+        timeZone: undefined,
+        sort: undefined,
+        metrics: ["entries"],
+        dimensions: ["formName"],
+        ascending: true,
+        page: 1,
+        pageSize: 50,
+        includeSubpages: true,
+      },
+      context,
+    );
+
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain("1095 days");
+  });
 });

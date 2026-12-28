@@ -24,9 +24,10 @@ const ListFormTemplatesTool = {
   description:
     "Lists the form templates available in Umbraco Forms, each with its alias, unique id, " +
     "entity type, name, and description. Form templates are pre-built starting points " +
-    "(e.g. Contact Us, Feedback, Registration) that pre-populate a new form's pages, " +
+    "(e.g. Comment form = commentform, Contact form = contactform) that pre-populate a new form's pages, " +
     "fieldsets, and fields when scaffolding a form from a template. Use this to discover " +
-    "which template aliases/ids are available before creating a form based on a template. " +
+    "which template aliases/ids are available, then pass an alias to " +
+    "get-form-scaffold-by-template to get the pre-populated form design. " +
     "Does not return the full template layout/content, and does not create, edit, or delete " +
     "templates — templates are fixed, built-in definitions.",
   inputSchema: {},

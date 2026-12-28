@@ -26,8 +26,8 @@ const GetDataSourceTool = {
   description:
     "Gets a single Umbraco Forms data source by its id, including its name, settings, " +
     "data source type id, and whether it is currently valid. Data sources connect forms " +
-    "to external data (e.g. SQL, Umbraco members, XML files) for pre-value lists or " +
-    "workflows. Returns a 404-style error if the id does not match an existing data " +
+    "to external data (SQL Database is the built-in type; packages can register others) for " +
+    "pre-value lists or workflows. Returns a 404-style error if the id does not match an existing data " +
     "source — use list-data-sources first if the id is unknown.",
   inputSchema,
   outputSchema: getDataSourceByIdResponse,

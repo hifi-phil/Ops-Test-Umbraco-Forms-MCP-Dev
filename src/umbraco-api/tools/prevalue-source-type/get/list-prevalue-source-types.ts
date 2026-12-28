@@ -1,9 +1,8 @@
 /**
  * List Prevalue Source Types Tool
  *
- * Lists every prevalue source type built into Umbraco Forms (e.g. Static Values,
- * Values from a Sheet, Values from a Member Property Editor, Umbraco content nodes)
- * together with their configurable settings.
+ * Lists every prevalue source type built into Umbraco Forms (e.g. Get values from
+ * textfile, Umbraco Documents, SQL Database) together with their configurable settings.
  */
 
 import {
@@ -25,8 +24,8 @@ const ListPrevalueSourceTypesTool = {
   description:
     "Lists every prevalue source type built into Umbraco Forms, including its id, " +
     "unique id, entity type, alias, name, description, icon, and available settings. " +
-    "Prevalue source types are fixed system definitions (e.g. Static Values, Values " +
-    "from a Sheet, Values from a Member Property Editor, Umbraco content nodes) that " +
+    "Prevalue source types are fixed system definitions (e.g. Get values from " +
+    "textfile, Umbraco Documents, SQL Database) that " +
     "describe where a prevalue source (used to populate dropdowns/checkboxes/radio " +
     "buttons on a form) gets its values from — they are not created or edited by " +
     "users. Use this to discover which prevalue source type ids/aliases are available " +

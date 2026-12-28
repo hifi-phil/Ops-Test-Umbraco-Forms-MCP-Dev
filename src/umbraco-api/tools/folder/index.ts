@@ -2,7 +2,7 @@
  * Folder Tool Collection
  *
  * Tools for managing Umbraco Forms folders — the containers used to organise
- * forms and data sources in the Forms tree.
+ * forms in the Forms tree.
  */
 
 import { ToolCollectionExport } from "@umbraco-cms/mcp-server-sdk";

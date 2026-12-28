@@ -24,10 +24,13 @@ describe("get-prevalue-source-tree-root", () => {
     const result = await getPrevalueSourceTreeRootTool.handler(context);
     const data = validateToolResponse(getPrevalueSourceTreeRootTool, result) as {
       total: number;
-      items: Array<{ id: string; name: string }>;
+      items: Array<{ id: string; name: string; isFolder: boolean; hasChildren: boolean }>;
     };
 
     expect(data.items.length).toBeGreaterThan(0);
-    expect(data.items.some((item) => item.id === builder.getId())).toBe(true);
+    const created = data.items.find((item) => item.id === builder.getId());
+    expect(created).toBeDefined();
+    expect(created?.isFolder).toBe(false);
+    expect(created?.hasChildren).toBe(false);
   });
 });

@@ -18,10 +18,13 @@ type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
 const outputSchema = z.object({ items: z.array(getDataSourceTypeResponseItem) });
 
+/** Type names the description cites as examples; the integration test checks each is registered. */
+export const DATA_SOURCE_TYPE_EXAMPLES = ["SQL Database"];
+
 const ListDataSourceTypesTool = {
   name: "list-data-source-types",
   description:
-    "Lists every data source type registered in Umbraco Forms, including the built-in types (e.g. Umbraco members, examine index, static values) and any custom types added by installed packages. Each entry includes its id, alias, name, description, icon, and the settings schema used to configure a data source of that type. Data source types are read-only entities defined by code/installed packages — they cannot be created, updated, or deleted via the API. Use this to discover which data source types are available before creating a data source, or to look up the settings a given type expects. To fetch a single type by id, use get-data-source-type-by-id instead.",
+    `Lists every data source type registered in Umbraco Forms (e.g. ${DATA_SOURCE_TYPE_EXAMPLES.join(", ")}); installed packages can register more. Each entry includes its id, alias, name, description, icon, and the settings schema used to configure a data source of that type. Data source types are read-only entities defined by code/installed packages — they cannot be created, updated, or deleted via the API. Use this to discover which data source types are available before creating a data source, or to look up the settings a given type expects. To fetch a single type by id, use get-data-source-type-by-id instead.`,
   inputSchema: {},
   outputSchema,
   slices: ["list"],
