@@ -12,6 +12,8 @@ const inputSchema = {
   formId: zod.string().uuid().describe("The form ID to submit an entry for. Use list-forms to find form IDs."),
   values: zod.record(zod.string(), zod.union([zod.string(), zod.array(zod.string())])).describe("Field values keyed by field alias. Use get-form-definition to discover field aliases. Values can be a single string or an array of strings for multi-value fields."),
   culture: zod.string().optional().describe("Culture code for localized forms (e.g., 'en-US')"),
+  contentId: zod.string().uuid().optional().describe("The Id of the content page on which the form is hosted."),
+  additionalData: zod.record(zod.string(), zod.string()).optional().describe("Additional data provided when rendering the form."),
 };
 
 const outputSchema = zod.object({
@@ -42,6 +44,8 @@ const SubmitFormEntryTool = {
       {
         values: normalizedValues,
         ...(params.culture ? { culture: params.culture } : {}),
+        ...(params.contentId ? { contentId: params.contentId } : {}),
+        ...(params.additionalData ? { additionalData: params.additionalData } : {}),
       },
       { returnFullResponse: true }
     )) as HttpResponse<void>;
