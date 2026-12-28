@@ -20,7 +20,7 @@ type ApiClient = ReturnType<typeof getUmbracoFormsManagementAPI>;
 
 const inputSchema = {
   memberKey: z
-    .string()
+    .uuid()
     .describe("The unique key (GUID) of the Umbraco member whose form submission summary should be fetched."),
 };
 
@@ -34,7 +34,9 @@ const GetMemberFormSummariesTool = {
     "Gets a summary of the forms a specific Umbraco member has submitted entries for, listing each " +
     "form's id, name, and how many entries that member has submitted to it. Use this to see which " +
     "forms a known member has interacted with and how often — not to look up individual form entry " +
-    "data, and not for anonymous (non-member) submissions.",
+    "data, and not for anonymous (non-member) submissions. An empty list does not show that the member " +
+    "exists or has no entries: a key that matches no member also returns an empty list, so confirm the " +
+    "member separately before reading anything into it.",
   inputSchema,
   outputSchema,
   slices: ["list"],
