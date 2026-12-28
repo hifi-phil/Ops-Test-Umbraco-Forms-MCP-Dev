@@ -3,7 +3,7 @@
  *
  * Verifies an LLM agent can chain the "workflow-type" collection's two
  * read-only tools: list all workflow types, then look one up by id. Workflow
- * types are fixed system/package definitions (e.g. Send Email, Send to URL)
+ * types are fixed system/package definitions (e.g. Send email, Send form to URL)
  * — they are not created or edited by users, so this is a read-only,
  * list-then-get scenario against the real, live Umbraco instance.
  */
