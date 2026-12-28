@@ -1,8 +1,8 @@
 /**
  * Get Data Source Ancestors Tool
  *
- * Returns the ancestor tree items (folder path) leading up to a data source
- * or folder in the Umbraco Forms data source tree.
+ * Returns the ancestor chain for a data source in the Umbraco Forms data source
+ * tree. Data sources aren't in folders, so the result is the item itself.
  */
 
 import {
@@ -22,7 +22,7 @@ const inputSchema = {
   descendantId: z
     .uuid()
     .optional()
-    .describe("Id of the data source or folder to find ancestors for. Omit to get the root-level ancestors only."),
+    .describe("Id of the data source to get the ancestor chain for. Omitting it returns an empty list."),
 };
 
 const outputSchema = z.object({ items: z.array(getTreeDataSourceAncestorsResponseItem) });
@@ -30,10 +30,10 @@ const outputSchema = z.object({ items: z.array(getTreeDataSourceAncestorsRespons
 const GetDataSourceAncestorsTool = {
   name: "get-data-source-ancestors",
   description:
-    "Gets the chain of ancestor folders (and the root) above a given data source or " +
-    "folder in the Umbraco Forms data source tree, ordered from root to the item's " +
-    "immediate parent. Use this to resolve the folder path of a data source, e.g. for " +
-    "breadcrumb display or to confirm which folder it lives in.",
+    "Gets the ancestor chain for a data source in the Umbraco Forms data source tree, " +
+    "ordered from root and ending with the item itself. Data sources aren't kept in " +
+    "folders, so for a data source the result is just that data source. Omitting " +
+    "descendantId returns an empty list.",
   inputSchema,
   outputSchema,
   slices: ["tree"],
