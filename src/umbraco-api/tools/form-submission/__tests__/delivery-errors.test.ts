@@ -31,7 +31,7 @@ describe("Delivery API error mapping", () => {
 
   const submit = () =>
     submitFormEntryTool.handler(
-      { formId: FORM_ID, values: { name: "x" }, culture: undefined },
+      { formId: FORM_ID, values: { name: "x" }, culture: undefined, contentId: undefined, additionalData: undefined },
       createMockRequestHandlerExtra()
     );
   const definition = () =>

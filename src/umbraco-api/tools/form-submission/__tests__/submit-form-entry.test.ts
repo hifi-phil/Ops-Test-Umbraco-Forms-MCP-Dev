@@ -51,6 +51,8 @@ describe("submit-form-entry", () => {
         formId: builder.getId(),
         values: { [TEST_FIELD_ALIAS]: ["Submitted Value"] },
         culture: undefined,
+        contentId: undefined,
+        additionalData: undefined,
       },
       context
     );
@@ -68,6 +70,8 @@ describe("submit-form-entry", () => {
         formId: builder.getId(),
         values: { [TEST_FIELD_ALIAS]: ["Why is it slow? Tea & biscuits."] },
         culture: undefined,
+        contentId: undefined,
+        additionalData: undefined,
       },
       context
     );
@@ -131,6 +135,8 @@ describe("submit-form-entry", () => {
         formId: "00000000-0000-0000-0000-000000000000",
         values: { [TEST_FIELD_ALIAS]: ["Test"] },
         culture: undefined,
+        contentId: undefined,
+        additionalData: undefined,
       },
       context
     );
