@@ -31,12 +31,13 @@ const inputSchema = {
   name: z.string().min(1).describe("Name for the new data source."),
   formDataSourceTypeId: z
     .uuid()
-    .describe("Id of the data source type this data source is an instance of (e.g. SQL, Umbraco Members, XML)."),
+    .describe("Id of the data source type this data source is an instance of. SQL Database is the built-in type; packages can register others (see list-data-source-types)."),
   settings: z
     .record(z.string(), z.string())
     .optional()
     .describe(
-      "Settings map for the data source, specific to its type (e.g. connection string, query). " +
+      "Settings map for the data source. Keys are the type's setting aliases from list-data-source-types " +
+        "(e.g. Connection, Table for SQL Database). " +
         "Omit to create with empty/default settings.",
     ),
 };
@@ -51,10 +52,10 @@ const outputSchema = z.object({
 const CreateDataSourceTool = {
   name: "create-data-source",
   description:
-    "Creates a new Umbraco Forms data source connecting a data source type (e.g. SQL, " +
-    "Umbraco Members, XML) to a name and settings. Use list-data-source-types " +
-    "to find a valid formDataSourceTypeId first — this tool does not create " +
-    "new types. The new data source's id is generated automatically; do not invent one.",
+    "Creates a new Umbraco Forms data source connecting a data source type to a name and settings. " +
+    "SQL Database is the built-in type; packages can register others. Use " +
+    "list-data-source-types to find a valid formDataSourceTypeId and its setting aliases " +
+    "first — this tool does not create new types. The new data source's id is generated automatically; do not invent one.",
   inputSchema,
   outputSchema,
   slices: ["create"],

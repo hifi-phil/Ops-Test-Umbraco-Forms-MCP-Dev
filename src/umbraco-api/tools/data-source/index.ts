@@ -2,7 +2,7 @@
  * Data Source Tool Collection
  *
  * Tools for managing Umbraco Forms data sources — connections to external
- * data (SQL, Umbraco members, XML, etc.) used for prevalue lists, workflows,
+ * data (SQL Database is built in; packages can register other types) used for prevalue lists, workflows,
  * and generating forms from existing data structures.
  */
 

@@ -26,7 +26,7 @@ const ListDataSourcesTool = {
   name: "list-data-sources",
   description:
     "Lists Umbraco Forms data sources (connections used to feed forms with external " +
-    "data, such as SQL queries, Umbraco members, or XML files), with the total count. " +
+    "data; SQL Database is the built-in type and packages can register others), with the total count. " +
     "Paged with a cursor: pass the cursor from the previous response's nextCursor to get " +
     "the next page; omit it for the first page. Returns up to 50 data sources per " +
     "page; nextCursor is absent on the last page. Use this to discover existing data source ids before " +
