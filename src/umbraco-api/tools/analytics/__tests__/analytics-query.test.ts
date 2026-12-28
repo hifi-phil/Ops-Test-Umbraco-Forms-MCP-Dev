@@ -64,6 +64,56 @@ describe("buildAnalyticsQueryPayload", () => {
   });
 });
 
+describe("analytics date range validation", () => {
+  const now = new Date("2026-08-26T12:00:00Z");
+
+  it("should reject a range over 1095 days, naming the limit and both dates", () => {
+    expect(() =>
+      buildAnalyticsQueryPayload(
+        { ...base, startDate: "2020-01-01T00:00:00+00:00", endDate: "2026-01-01T00:00:00+00:00" },
+        now,
+      ),
+    ).toThrow(/1095 days.*2020-01-01T00:00:00\+00:00.*2026-01-01T00:00:00\+00:00/);
+  });
+
+  it("should accept exactly 1095 days plus 1 hour (partial days round down)", () => {
+    const end = "2026-08-26T00:00:00+00:00";
+    const start = new Date(Date.parse(end) - (1095 * DAY_MS + 60 * 60 * 1000)).toISOString();
+    expect(() => buildAnalyticsQueryPayload({ ...base, startDate: start, endDate: end }, now)).not.toThrow();
+  });
+
+  it("should reject 1096 whole days", () => {
+    const end = "2026-08-26T00:00:00+00:00";
+    const start = new Date(Date.parse(end) - 1096 * DAY_MS).toISOString();
+    expect(() => buildAnalyticsQueryPayload({ ...base, startDate: start, endDate: end }, now)).toThrow(/1095 days/);
+  });
+
+  it("should reject a start after the end", () => {
+    expect(() =>
+      buildAnalyticsQueryPayload(
+        { ...base, startDate: "2026-08-26T00:00:00+00:00", endDate: "2026-08-20T00:00:00+00:00" },
+        now,
+      ),
+    ).toThrow(/after endDate/);
+  });
+
+  it("should accept a start equal to the end", () => {
+    const date = "2026-08-26T00:00:00+00:00";
+    expect(() => buildAnalyticsQueryPayload({ ...base, startDate: date, endDate: date }, now)).not.toThrow();
+  });
+
+  it("should hint at endDate when only an old startDate is given", () => {
+    expect(() => buildAnalyticsQueryPayload({ ...base, startDate: "2020-01-01T00:00:00+00:00" }, now)).toThrow(
+      /pass an `endDate`, or a `startDate` within 1095 days of now/,
+    );
+  });
+
+  it("should accept the default window and a recent startDate alone", () => {
+    expect(() => buildAnalyticsQueryPayload(base, now)).not.toThrow();
+    expect(() => buildAnalyticsQueryPayload({ ...base, startDate: "2026-08-01T00:00:00+00:00" }, now)).not.toThrow();
+  });
+});
+
 describe("analytics enum values", () => {
   it("should offer Forms 19's retention metrics instead of the removed retentionDays", () => {
     for (const values of [METRIC_VALUES, COLUMN_VALUES] as readonly (readonly string[])[]) {

@@ -192,19 +192,55 @@ export const ANALYTICS_MAX_RANGE_DAYS = 1095;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * Checks the resolved date range before it is sent. Throws an `Error` (which
+ * `withErrorHandling` turns into an `isError` tool result) when the range is
+ * reversed or longer than `ANALYTICS_MAX_RANGE_DAYS` whole days. Partial days
+ * round down. `now` is a parameter so tests don't depend on the clock.
+ */
+export function validateAnalyticsDateRange(
+  startDate: string,
+  endDate: string,
+  options: { startDateOnly?: boolean; now: Date },
+): void {
+  const startMs = Date.parse(startDate);
+  const endMs = Date.parse(endDate);
+  if (startMs > endMs) {
+    throw new Error(
+      `startDate (${startDate}) is after endDate (${endDate}). Pass a startDate that is on or before the endDate.`,
+    );
+  }
+  const days = Math.floor((endMs - startMs) / DAY_MS);
+  if (days > ANALYTICS_MAX_RANGE_DAYS) {
+    const hint = options.startDateOnly && startMs < options.now.getTime() - ANALYTICS_MAX_RANGE_DAYS * DAY_MS
+      ? ` With only a startDate the endDate defaults to now: pass an \`endDate\`, or a \`startDate\` within ${ANALYTICS_MAX_RANGE_DAYS} days of now.`
+      : "";
+    throw new Error(
+      `Date range must not exceed ${ANALYTICS_MAX_RANGE_DAYS} days, but ${startDate} to ${endDate} spans ${days} days.${hint}`,
+    );
+  }
+}
+
+/**
  * Builds the `AnalyticsQueryGet` request body from the flat, LLM-facing
  * input, filling in defaults for fields the API requires but that this
  * tool treats as optional (see `ANALYTICS_MAX_RANGE_DAYS` above), and `null`
- * for fields the API genuinely accepts as optional.
+ * for fields the API genuinely accepts as optional. Throws if the resolved
+ * date range is reversed or over the limit (see `validateAnalyticsDateRange`).
  */
 export function buildAnalyticsQueryPayload(
   input: AnalyticsCommonInput,
+  now: Date = new Date(),
 ): AnalyticsQueryGet {
-  const endDate = input.endDate ?? new Date().toISOString();
+  const endDate = input.endDate ?? now.toISOString();
+  const startDate = input.startDate ?? new Date(Date.parse(endDate) - ANALYTICS_MAX_RANGE_DAYS * DAY_MS).toISOString();
+  validateAnalyticsDateRange(startDate, endDate, {
+    startDateOnly: input.startDate !== undefined && input.endDate === undefined,
+    now,
+  });
   return {
     formId: input.formId ?? null,
     filter: input.filter ?? null,
-    startDate: input.startDate ?? new Date(Date.parse(endDate) - ANALYTICS_MAX_RANGE_DAYS * DAY_MS).toISOString(),
+    startDate,
     endDate,
     timeZone: input.timeZone ?? null,
     metrics: input.metrics,
