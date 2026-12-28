@@ -17,7 +17,14 @@ describe("list-form-templates", () => {
     const result = await listFormTemplatesTool.handler({}, context);
 
     const data = validateToolResponse(listFormTemplatesTool, result);
-    expect(data.items.map((item) => item.alias)).toContain("contactform");
+    const aliases = data.items.map((item) => item.alias);
+    expect(aliases).toContain("contactform");
+
+    // The description must name the tool that takes the alias, and cite an
+    // alias the server actually returns.
+    const { description } = listFormTemplatesTool;
+    expect(description).toContain("get-form-scaffold-by-template");
+    expect(aliases.some((alias) => description.includes(alias))).toBe(true);
 
     // Forms enumerates the template directory unsorted; sort so the snapshot
     // doesn't depend on the file system.
