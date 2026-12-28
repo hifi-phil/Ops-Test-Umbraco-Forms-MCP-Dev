@@ -32,7 +32,10 @@ const listPrevalueSourcesTool: ToolDefinition<typeof inputSchema, typeof outputS
     "Lists prevalue sources (reusable providers that resolve dropdown/list " +
     "field options, e.g. from a REST endpoint, SQL query, or Umbraco " +
     "members), with the total count and each source's name, provider type, " +
-    "and settings. Use this to find a prevalue source's ID before reading, " +
+    "and settings. Paged with a cursor: pass the cursor from the previous " +
+    "response's nextCursor to get the next page; omit it for the first page. " +
+    "Returns up to 50 prevalue sources per page; nextCursor is absent on the " +
+    "last page. Use this to find a prevalue source's ID before reading, " +
     "updating, or deleting it.",
   inputSchema,
   outputSchema,
