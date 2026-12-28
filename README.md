@@ -286,6 +286,11 @@ does over stdio.
 | A tool you expected isn't listed | Check `UMBRACO_TOOL_MODES` and the include/exclude variables with `--debug-config` |
 | A value in `.env` seems to be ignored | The same variable is also set in your MCP client's `env` block or your shell, and that wins over `./.env`. Remove one of them, or pass the file with `--env <path>` |
 
+## Running the demo site
+
+The demo site in `demo-site/` targets `net11.0`, so it needs the **.NET 11 SDK**. CI builds it with
+`cd demo-site && dotnet build`. Check what you have with `dotnet --list-sdks`.
+
 ## Contributing
 
 Setting up the repo, running the demo Umbraco site and the test suites: see

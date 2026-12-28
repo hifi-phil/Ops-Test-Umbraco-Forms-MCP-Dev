@@ -223,7 +223,7 @@ describe("simpleFieldSchema", () => {
   });
 
   it("should accept a question mark in a label", () => {
-    // The body sanitiser permits these; the schema must not re-reject them.
+    // The standard sanitiser permits these; the schema must not re-reject them.
     expect(simpleFieldSchema.safeParse({ label: "What is your name?", type: "text" }).success).toBe(true);
   });
 });

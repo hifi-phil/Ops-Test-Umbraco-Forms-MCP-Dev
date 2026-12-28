@@ -1,8 +1,7 @@
 /**
  * Is Folder Empty Tool
  *
- * Checks whether an Umbraco Forms folder contains any forms, data sources, or
- * subfolders. Useful before deleting a folder, since deletion typically
+ * Checks whether an Umbraco Forms folder contains any forms or subfolders. Useful before deleting a folder, since deletion typically
  * expects the folder to be empty.
  */
 
@@ -32,8 +31,10 @@ const outputSchema = z.object({
 const IsFolderEmptyTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "is-folder-empty",
   description:
-    "Checks whether a Forms folder is empty (no forms, data sources, or subfolders inside it). " +
-    "Use this before calling delete-folder to confirm the folder can be safely removed.",
+    "Checks whether a Forms folder is empty (no forms or subfolders inside it). " +
+    "Use this before calling delete-folder to confirm the folder can be safely removed. " +
+    "An ID that matches no folder also returns false (not empty), so check the folder exists " +
+    "(for example with the folder tools) when the answer matters.",
   inputSchema,
   outputSchema,
   slices: ["read"],

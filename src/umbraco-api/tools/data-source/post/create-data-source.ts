@@ -52,8 +52,8 @@ const CreateDataSourceTool = {
   name: "create-data-source",
   description:
     "Creates a new Umbraco Forms data source connecting a data source type (e.g. SQL, " +
-    "Umbraco Members, XML) to a name and settings. Use list-data-sources or a data source " +
-    "type lookup to find a valid formDataSourceTypeId first — this tool does not create " +
+    "Umbraco Members, XML) to a name and settings. Use list-data-source-types " +
+    "to find a valid formDataSourceTypeId first — this tool does not create " +
     "new types. The new data source's id is generated automatically; do not invent one.",
   inputSchema,
   outputSchema,

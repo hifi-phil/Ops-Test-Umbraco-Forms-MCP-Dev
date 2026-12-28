@@ -32,7 +32,8 @@ const ListFormVersionsTool: ToolDefinition<typeof inputSchema, typeof outputSche
     "Lists the saved versions of a form, most recent first: each version's ID, the form name at the time, when it " +
     "was saved and by which user, and whether it is protected from automatic cleanup. A version is stored every " +
     "time the form or its workflows change. Use get-form-version to see a version's full design, and " +
-    "rollback-form-version to restore the form to it.",
+    "rollback-form-version to restore the form to it. Paged with a cursor, 100 versions per page: pass the " +
+    "previous response's nextCursor to get the next page; omit it for the first page.",
   inputSchema,
   outputSchema,
   slices: ["list"],

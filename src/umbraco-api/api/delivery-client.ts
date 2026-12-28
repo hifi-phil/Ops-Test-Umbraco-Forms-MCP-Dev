@@ -17,7 +17,7 @@ import { loadServerConfig } from "../../config/index.js";
 const getBaseUrl = async () => (await loadServerConfig(true)).umbraco.auth.baseUrl;
 const getApiKey = async () => (await loadServerConfig(true)).custom.formsApiKey || "";
 
-function serializeParams(params: Record<string, unknown> | undefined): string {
+export function serializeParams(params: Record<string, unknown> | undefined): string {
   if (!params) return "";
   const parts: string[] = [];
   for (const [key, value] of Object.entries(params)) {
@@ -25,6 +25,12 @@ function serializeParams(params: Record<string, unknown> | undefined): string {
     if (Array.isArray(value)) {
       for (const item of value) {
         parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(item))}`);
+      }
+    } else if (typeof value === "object") {
+      // deepObject style: key[sub]=value for each entry
+      for (const [sub, item] of Object.entries(value as Record<string, unknown>)) {
+        if (item === undefined || item === null) continue;
+        parts.push(`${encodeURIComponent(`${key}[${sub}]`)}=${encodeURIComponent(String(item))}`);
       }
     } else {
       parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
