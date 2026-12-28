@@ -13,6 +13,8 @@ import {
   withStandardDecorators,
   createToolResult,
   UmbracoManagementClient,
+  UmbracoApiError,
+  toProblemDetails,
   CAPTURE_RAW_HTTP_RESPONSE,
   SERVER_INFORMATION_PATH,
   type ToolDefinition,
@@ -42,6 +44,10 @@ const getServerInfoTool: ToolDefinition = {
       { url: SERVER_INFORMATION_PATH, method: "GET" },
       CAPTURE_RAW_HTTP_RESPONSE,
     ) as unknown as HttpResponse<ServerInfo>;
+
+    if (response.status < 200 || response.status >= 300) {
+      throw new UmbracoApiError(toProblemDetails(response));
+    }
 
     return createToolResult(response.data);
   },
