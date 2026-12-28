@@ -27,6 +27,15 @@ describe("get-prevalue-source-ancestors", () => {
     );
 
     expect(createSnapshotResult(result, builder.getId())).toMatchSnapshot();
+
+    // The chain ends with the item itself (it is included, not excluded).
+    const items = (result.structuredContent as { items: { id: string }[] }).items;
+    expect(items[items.length - 1].id).toBe(builder.getId());
+  });
+
+  it("should not describe prevalue sources as living in folders", () => {
+    expect(getPrevalueSourceAncestorsTool.description).not.toMatch(/or folder|root-level|lives? in a folder/i);
+    expect(getPrevalueSourceAncestorsTool.inputSchema?.descendantId.description).not.toMatch(/folder/i);
   });
 
   it("should return an empty list of ancestors for the tree root", async () => {

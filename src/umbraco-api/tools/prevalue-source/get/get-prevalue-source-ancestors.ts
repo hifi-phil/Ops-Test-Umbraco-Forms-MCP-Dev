@@ -1,10 +1,9 @@
 /**
  * Get Prevalue Source Ancestors Tool
  *
- * Returns the chain of ancestor folders (from root down to, but not
- * including, the given item) for a prevalue source or folder in the
- * prevalue source tree. Use this to build breadcrumbs or determine which
- * folder a source lives in.
+ * Returns the chain from the root of the prevalue source tree down to,
+ * and including, the given prevalue source. Prevalue sources aren't in
+ * folders, so the list holds the source itself. Use this to build breadcrumbs.
  */
 
 import {
@@ -24,7 +23,7 @@ const inputSchema = {
   descendantId: z
     .uuid()
     .optional()
-    .describe("ID of the prevalue source or folder to get ancestors for. Omit to get the ancestors of the tree root (an empty list)."),
+    .describe("ID of the prevalue source to get ancestors for. Omit to get the ancestors of the tree root (an empty list)."),
 };
 
 const outputSchema = z.object({ items: z.array(getTreePrevalueSourceAncestorsResponseItem) });
@@ -32,10 +31,10 @@ const outputSchema = z.object({ items: z.array(getTreePrevalueSourceAncestorsRes
 const getPrevalueSourceAncestorsTool: ToolDefinition<typeof inputSchema, typeof outputSchema> = {
   name: "get-prevalue-source-ancestors",
   description:
-    "Gets the chain of ancestor folders, from root down to (but not including) the given " +
-    "prevalue source or folder, in the prevalue source tree. Use this for breadcrumbs or to " +
-    "find which folder an item lives in. Use get-prevalue-source-tree-root to browse the tree " +
-    "itself.",
+    "Gets the chain from the root of the prevalue source tree down to the given prevalue " +
+    "source. Prevalue sources aren't in folders, so the list holds the prevalue source " +
+    "itself. Use this for breadcrumbs. Use get-prevalue-source-tree-root to browse the " +
+    "tree itself.",
   inputSchema,
   outputSchema,
   slices: ["tree"],
