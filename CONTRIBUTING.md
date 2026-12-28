@@ -285,6 +285,11 @@ npm test                      # full integration suite
 npm run test:changed          # only tests related to files changed vs dev/main
 npm run test:rerun-failures   # re-run only what failed last time (reads test-failures.log)
 npm run test:evals            # LLM-based acceptance tests (needs Claude Code subscription or ANTHROPIC_API_KEY)
+npm run test:one -- <path>    # Jest in-band on the given test path(s), e.g. src/umbraco-api/tools/form/__tests__/<file>.test.ts
+npm run test:all              # build, then every __tests__ suite, then the evals
+npm run test:e2e              # Playwright E2E against the hosted Worker, not the local Umbraco instance (see "Deploying as a Hosted Worker")
+npm run lint                  # ESLint over the whole repo (CI fails on any lint error)
+npm run lint:fix              # ESLint with auto-fixes applied
 ```
 
 Tests use Jest with the MCP toolkit's testing helpers:
