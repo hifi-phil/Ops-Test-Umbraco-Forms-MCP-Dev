@@ -30,7 +30,14 @@ function stubManifest(respond: () => Response) {
 }
 
 function stubVersion(version: string) {
-  stubManifest(() => HttpResponse.json([{ id: "Umbraco.Forms", version }]));
+  // Another package comes first with a different version, so the tests also check that the
+  // Umbraco.Forms entry is the one read.
+  stubManifest(() =>
+    HttpResponse.json([
+      { id: "Umbraco.Cms", version: "17.0.0" },
+      { id: "Umbraco.Forms", version },
+    ]),
+  );
 }
 
 function probe(error: unknown, feature: "recycleBin" | "analytics" = "recycleBin", alternative?: string) {
@@ -118,7 +125,8 @@ describe("withFormsFeature version-gate rewrite (stubbed manifest)", () => {
   });
 
   it("should rethrow the original error when the manifest has no Umbraco.Forms entry", async () => {
-    stubManifest(() => HttpResponse.json([]));
+    // A package whose version would trigger the rewrite if it were mistaken for Forms.
+    stubManifest(() => HttpResponse.json([{ id: "Umbraco.Cms", version: "18.1.0" }]));
     const notFound = new UmbracoApiError({ status: 404, detail: "Not Found" });
     await expect(probe(notFound)).rejects.toBe(notFound);
     expect(manifestHits).toBe(1);
