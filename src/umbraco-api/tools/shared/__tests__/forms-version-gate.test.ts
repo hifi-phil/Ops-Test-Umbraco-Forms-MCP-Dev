@@ -117,8 +117,11 @@ describe("withFormsFeature version-gate rewrite (stubbed manifest)", () => {
     expect(manifestHits).toBe(1);
   });
 
-  it("should rethrow the original error when the manifest call fails", async () => {
-    stubManifest(() => new HttpResponse(null, { status: 404 }));
+  it.each([
+    ["the request fails at the network level", () => HttpResponse.error()],
+    ["the manifest answers 404", () => new HttpResponse(null, { status: 404 })],
+  ])("should rethrow the original error when %s", async (_name, respond) => {
+    stubManifest(respond);
     const notFound = new UmbracoApiError({ status: 404, detail: "Not Found" });
     await expect(probe(notFound)).rejects.toBe(notFound);
     expect(manifestHits).toBe(1);
